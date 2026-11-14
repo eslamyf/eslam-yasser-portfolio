@@ -133,50 +133,301 @@ export const ExplodedSkills = () => {
   const [activeLayer, setActiveLayer] = useState(0);
   const [filter, setFilter] = useState('all');
   const [viewMode, setViewMode] = useState('orbit');
-  const [isOrbitPaused, setIsOrbitPaused] = useState(false);
   const [activeTech, setActiveTech] = useState(null);
+  const [hoveredTech, setHoveredTech] = useState(null);
   const [bentoSkills, setBentoSkills] = useState(initialBentoSkills);
 
-  const getTechInfo = (name, fallbackCat, isCore) => {
-    const key = (name || '').toLowerCase();
-    const meta = TECH_DETAILS[key] || {};
+  // 760x760 Coordinate Space, Center at (380, 380)
+  const CX = 380;
+  const CY = 380;
+  const R1 = 145; // Tier 1: Core Drivers
+  const R2 = 245; // Tier 2: Client & Distributed APIs
+  const R3 = 345; // Tier 3: Foundations & Tools
+
+  const polarToCartesian = (r, angleDeg) => {
+    const rad = (angleDeg - 90) * (Math.PI / 180);
     return {
-      name,
-      category: meta.cat || fallbackCat || 'tools',
-      role: meta.role || (isCore ? 'Daily Production Driver' : 'Production Verified Tool'),
-      desc: meta.desc || 'Production verified technology used in scalable web development.',
-      core: isCore,
+      x: Math.round(CX + r * Math.cos(rad)),
+      y: Math.round(CY + r * Math.sin(rad))
     };
   };
 
-  const orbit1Items = [
-    { name: 'Angular', category: 'frontend', core: true },
-    { name: 'TypeScript', category: 'frontend', core: true },
-    { name: 'Node.js', category: 'backend', core: true },
-    { name: 'Express.js', category: 'backend', core: true },
-    { name: 'MongoDB', category: 'backend', core: true },
+  const PLANETARY_NODES = [
+    // TIER 1: CORE DAILY DRIVERS (5 items, every 72 deg)
+    {
+      id: 'angular',
+      name: 'Angular',
+      category: 'frontend',
+      tier: 1,
+      core: true,
+      accent: '#DD0031',
+      role: 'Enterprise Reactive Architecture',
+      desc: 'Primary frontend framework. Utilizes standalone components, signals, reactive forms, and dependency injection to build highly modular, testable SPAs.',
+      ...polarToCartesian(R1, 0),
+      pipeline: ['typescript', 'rest-api', 'responsive-ui']
+    },
+    {
+      id: 'typescript',
+      name: 'TypeScript',
+      category: 'frontend',
+      tier: 1,
+      core: true,
+      accent: '#3178C6',
+      role: 'Strict Static Typing & Tooling',
+      desc: 'End-to-end type safety eliminating runtime exceptions across client models, API request contracts, and server schemas.',
+      ...polarToCartesian(R1, 72),
+      pipeline: ['angular', 'node', 'express', 'rest-api']
+    },
+    {
+      id: 'node',
+      name: 'Node.js',
+      category: 'backend',
+      tier: 1,
+      core: true,
+      accent: '#5FA04E',
+      role: 'Event-Driven Asynchronous Runtime',
+      desc: 'High-throughput server engine running non-blocking I/O operations, microservices, and asynchronous event streams.',
+      ...polarToCartesian(R1, 144),
+      pipeline: ['express', 'mongodb', 'typescript', 'cloudinary']
+    },
+    {
+      id: 'express',
+      name: 'Express.js',
+      category: 'backend',
+      tier: 1,
+      core: true,
+      accent: '#68A063',
+      role: 'RESTful Middleware Routing Engine',
+      desc: 'Fast API routing layer with centralized middleware for JWT token verification, role-based guard authorization, and rate limiting.',
+      ...polarToCartesian(R1, 216),
+      pipeline: ['node', 'rest-api', 'jwt', 'mongodb']
+    },
+    {
+      id: 'mongodb',
+      name: 'MongoDB',
+      category: 'backend',
+      tier: 1,
+      core: true,
+      accent: '#47A248',
+      role: 'Document Store & High-Speed Querying',
+      desc: 'NoSQL document data persistence utilizing Mongoose ODM schemas, compound index optimization, and aggregation pipelines.',
+      ...polarToCartesian(R1, 288),
+      pipeline: ['node', 'express', 'data-structures']
+    },
+
+    // TIER 2: CLIENT & DISTRIBUTED APIS (8 items, every 45 deg)
+    {
+      id: 'javascript',
+      name: 'JavaScript',
+      category: 'frontend',
+      tier: 2,
+      core: false,
+      accent: '#F7DF1E',
+      role: 'Modern ES2024+ Language Core',
+      desc: 'Deep mastery of closures, prototypes, asynchronous promises, event loops, and DOM performance.',
+      ...polarToCartesian(R2, 22.5),
+      pipeline: ['typescript', 'html5']
+    },
+    {
+      id: 'rest-api',
+      name: 'REST APIs',
+      category: 'backend',
+      tier: 2,
+      core: false,
+      accent: '#60A5FA',
+      role: 'Stateless HTTP Endpoint Design',
+      desc: 'Standardized REST endpoints with strict HTTP status codes, pagination, rate limits, and predictable JSON payloads.',
+      ...polarToCartesian(R2, 67.5),
+      pipeline: ['express', 'postman', 'angular']
+    },
+    {
+      id: 'jwt',
+      name: 'JWT Auth',
+      category: 'backend',
+      tier: 2,
+      core: false,
+      accent: '#C084FC',
+      role: 'Stateless Cryptographic Security',
+      desc: 'Stateless JSON Web Tokens with encrypted claims, secure HTTP-only cookies, and bcrypt password hashing.',
+      ...polarToCartesian(R2, 112.5),
+      pipeline: ['express', 'rbac']
+    },
+    {
+      id: 'rbac',
+      name: 'RBAC',
+      category: 'backend',
+      tier: 2,
+      core: false,
+      accent: '#34D399',
+      role: 'Role-Based Access Control',
+      desc: 'Granular role verification guards preventing unauthorized resource mutations on protected administrative endpoints.',
+      ...polarToCartesian(R2, 157.5),
+      pipeline: ['jwt', 'express']
+    },
+    {
+      id: 'html5',
+      name: 'HTML5',
+      category: 'frontend',
+      tier: 2,
+      core: false,
+      accent: '#E34F26',
+      role: 'Semantic & Accessible Web Standards',
+      desc: 'Semantic HTML markup fully compliant with WCAG 2.1 AAA accessibility and optimized for modern search indexing.',
+      ...polarToCartesian(R2, 202.5),
+      pipeline: ['css3', 'javascript']
+    },
+    {
+      id: 'css3',
+      name: 'CSS3',
+      category: 'frontend',
+      tier: 2,
+      core: false,
+      accent: '#38BDF8',
+      role: 'Advanced Styling & 60fps Animations',
+      desc: 'Modern CSS Grid, Flexbox, custom CSS variables, and GPU-composited animations without layout shifts.',
+      ...polarToCartesian(R2, 247.5),
+      pipeline: ['html5', 'responsive-ui']
+    },
+    {
+      id: 'bootstrap',
+      name: 'Bootstrap',
+      category: 'frontend',
+      tier: 2,
+      core: false,
+      accent: '#A855F7',
+      role: 'Component Framework & Grid System',
+      desc: 'Rapid UI prototyping, robust grid systems, and responsive utility abstractions.',
+      ...polarToCartesian(R2, 292.5),
+      pipeline: ['angular', 'responsive-ui']
+    },
+    {
+      id: 'responsive-ui',
+      name: 'Responsive UI',
+      category: 'frontend',
+      tier: 2,
+      core: false,
+      accent: '#22D3EE',
+      role: 'Universal Cross-Device Adaptability',
+      desc: 'Fluid layouts, adaptive typographic scaling, and touch-optimized interfaces across mobile, tablet, and ultra-wide screens.',
+      ...polarToCartesian(R2, 337.5),
+      pipeline: ['angular', 'bootstrap', 'css3']
+    },
+
+    // TIER 3: CS FOUNDATIONS & DEVOPS WORKFLOW (7 items, ~51.4 deg)
+    {
+      id: 'data-structures',
+      name: 'Data Structures',
+      category: 'tools',
+      tier: 3,
+      core: false,
+      accent: '#F59E0B',
+      role: 'Algorithmic Space & Time Efficiency',
+      desc: 'Proficient in hash maps, binary search trees, heaps, graphs, and Big-O computational complexity analysis.',
+      ...polarToCartesian(R3, 0),
+      pipeline: ['mongodb', 'oop']
+    },
+    {
+      id: 'git',
+      name: 'Git & GitHub',
+      category: 'tools',
+      tier: 3,
+      core: false,
+      accent: '#F97316',
+      role: 'Version Control & Collaboration',
+      desc: 'Atomic commit workflows, semantic pull requests, branch protection rules, and GitHub Actions CI/CD.',
+      ...polarToCartesian(R3, 51.4),
+      pipeline: ['node', 'postman']
+    },
+    {
+      id: 'oop',
+      name: 'OOP',
+      category: 'tools',
+      tier: 3,
+      core: false,
+      accent: '#818CF8',
+      role: 'Software Architecture Principles',
+      desc: 'SOLID design patterns, encapsulation, polymorphism, inheritance, and modular decoupling.',
+      ...polarToCartesian(R3, 102.8),
+      pipeline: ['data-structures', 'cpp']
+    },
+    {
+      id: 'postman',
+      name: 'Postman',
+      category: 'tools',
+      tier: 3,
+      core: false,
+      accent: '#FB923C',
+      role: 'Automated API Testing & Mocking',
+      desc: 'Automated integration test suites, collection runners, environment management, and documentation mocks.',
+      ...polarToCartesian(R3, 154.2),
+      pipeline: ['rest-api', 'git']
+    },
+    {
+      id: 'cpp',
+      name: 'C++',
+      category: 'tools',
+      tier: 3,
+      core: false,
+      accent: '#60A5FA',
+      role: 'Low-Level Computation & Memory',
+      desc: 'Manual memory management, pointers, reference semantics, and competitive algorithmic problem solving.',
+      ...polarToCartesian(R3, 205.6),
+      pipeline: ['oop', 'python']
+    },
+    {
+      id: 'cloudinary',
+      name: 'Cloudinary',
+      category: 'tools',
+      tier: 3,
+      core: false,
+      accent: '#38BDF8',
+      role: 'Cloud Media Storage & CDN',
+      desc: 'Cloud image/media transformations, secure multipart uploads via Node.js, and global edge cache delivery.',
+      ...polarToCartesian(R3, 257),
+      pipeline: ['node']
+    },
+    {
+      id: 'python',
+      name: 'Python',
+      category: 'tools',
+      tier: 3,
+      core: false,
+      accent: '#FBBF24',
+      role: 'Scripting, Automation & Prototyping',
+      desc: 'Rapid scripting, automated task pipelines, data extraction, and backend utility scripting.',
+      ...polarToCartesian(R3, 308.4),
+      pipeline: ['cpp', 'git']
+    }
   ];
 
-  const orbit2Items = [
-    { name: 'JavaScript', category: 'frontend', core: false },
-    { name: 'REST APIs', category: 'backend', core: false },
-    { name: 'HTML5', category: 'frontend', core: false },
-    { name: 'JWT Auth', category: 'backend', core: false },
-    { name: 'CSS3', category: 'frontend', core: false },
-    { name: 'RBAC', category: 'backend', core: false },
-    { name: 'Bootstrap', category: 'frontend', core: false },
-    { name: 'Responsive UI', category: 'frontend', core: false },
+  const nodeMap = PLANETARY_NODES.reduce((acc, n) => {
+    acc[n.id] = n;
+    return acc;
+  }, {});
+
+  const ARCHITECTURAL_LINKS = [
+    { from: 'angular', to: 'typescript' },
+    { from: 'angular', to: 'responsive-ui' },
+    { from: 'angular', to: 'bootstrap' },
+    { from: 'typescript', to: 'javascript' },
+    { from: 'typescript', to: 'rest-api' },
+    { from: 'rest-api', to: 'express' },
+    { from: 'express', to: 'node' },
+    { from: 'express', to: 'jwt' },
+    { from: 'jwt', to: 'rbac' },
+    { from: 'node', to: 'mongodb' },
+    { from: 'node', to: 'cloudinary' },
+    { from: 'mongodb', to: 'data-structures' },
+    { from: 'data-structures', to: 'oop' },
+    { from: 'oop', to: 'cpp' },
+    { from: 'cpp', to: 'python' },
+    { from: 'rest-api', to: 'postman' },
+    { from: 'git', to: 'postman' },
+    { from: 'html5', to: 'css3' },
+    { from: 'html5', to: 'javascript' }
   ];
 
-  const orbit3Items = [
-    { name: 'Data Structures', category: 'tools', core: false },
-    { name: 'Git & GitHub', category: 'tools', core: false },
-    { name: 'OOP', category: 'tools', core: false },
-    { name: 'Postman', category: 'tools', core: false },
-    { name: 'C++', category: 'tools', core: false },
-    { name: 'Cloudinary', category: 'tools', core: false },
-    { name: 'Python', category: 'tools', core: false },
-  ];
+  const activeTarget = hoveredTech || activeTech;
 
   useEffect(() => {
     skillApi.getAll().then((res) => {
@@ -411,210 +662,229 @@ export const ExplodedSkills = () => {
 
         {viewMode === 'orbit' ? (
           /* ======================================================== */
-          /*  PLANETARY ORBITAL TECH SYSTEM                           */
+          /*  CALM PLANETARY OBSERVATORY & ARCHITECTURAL CONSTELLATION */
           /* ======================================================== */
-          <div className={`cosmic-system ${isOrbitPaused ? 'is-paused' : ''}`}>
-            {/* Ambient Nebula & Cosmic Depth */}
-            <div className="cosmic-system__ambient" aria-hidden="true">
-              <div className="cosmic-system__glow cosmic-system__glow--core"></div>
-              <div className="cosmic-system__grid-ring"></div>
+          <div className="planetary-observatory">
+            {/* Deep Space Background Atmosphere */}
+            <div className="observatory-ambience" aria-hidden="true">
+              <div className="observatory-starfield"></div>
+              <div className="observatory-core-halo"></div>
             </div>
 
-            {/* Orbit Stage */}
-            <div className="cosmic-stage-viewport">
-              <div className="cosmic-stage">
-                {/* Central Core Planet: Eslam Yasser / MEAN Stack Core */}
+            {/* Observatory Stage Viewport */}
+            <div className="observatory-stage-viewport">
+              <div className="observatory-stage">
+                {/* SVG Architectural Constellation Grid & Beams */}
+                <svg className="constellation-svg" viewBox="0 0 760 760" aria-hidden="true">
+                  <defs>
+                    <filter id="laser-glow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="3" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+
+                  {/* Concentric Orbit Paths */}
+                  <circle cx={CX} cy={CY} r={R1} className="constellation-track constellation-track--1" />
+                  <circle cx={CX} cy={CY} r={R2} className="constellation-track constellation-track--2" />
+                  <circle cx={CX} cy={CY} r={R3} className="constellation-track constellation-track--3" />
+
+                  {/* Celestial Coordinates Axis Lines */}
+                  <line x1={CX} y1="24" x2={CX} y2="736" className="constellation-axis" />
+                  <line x1="24" y1={CY} x2="736" y2={CY} className="constellation-axis" />
+
+                  {/* Tier Altitude Indicators */}
+                  <text x={CX} y={CY - R1 - 8} textAnchor="middle" className="constellation-altitude">TIER 01 // PRODUCTION CORE</text>
+                  <text x={CX} y={CY - R2 - 8} textAnchor="middle" className="constellation-altitude">TIER 02 // DISTRIBUTED APIS &amp; CLIENT</text>
+                  <text x={CX} y={CY - R3 - 8} textAnchor="middle" className="constellation-altitude">TIER 03 // CS FOUNDATIONS &amp; DEVOPS</text>
+
+                  {/* Architectural Constellation Beams */}
+                  {ARCHITECTURAL_LINKS.map((link, idx) => {
+                    const fromNode = nodeMap[link.from];
+                    const toNode = nodeMap[link.to];
+                    if (!fromNode || !toNode) return null;
+
+                    const isLinkActive =
+                      (activeTarget && (activeTarget.id === fromNode.id || activeTarget.id === toNode.id)) ||
+                      (filter !== 'all' && (filter === fromNode.category || filter === toNode.category));
+
+                    return (
+                      <line
+                        key={idx}
+                        x1={fromNode.x}
+                        y1={fromNode.y}
+                        x2={toNode.x}
+                        y2={toNode.y}
+                        className={`constellation-link ${isLinkActive ? 'is-illuminated' : ''}`}
+                        style={isLinkActive ? { stroke: fromNode.accent } : {}}
+                      />
+                    );
+                  })}
+
+                  {/* Active Core Connection Rays */}
+                  {PLANETARY_NODES.filter(n => n.tier === 1).map((node) => {
+                    const isCoreActive = activeTarget?.id === node.id || activeTarget?.isPlanet;
+                    return (
+                      <line
+                        key={`core-${node.id}`}
+                        x1={CX}
+                        y1={CY}
+                        x2={node.x}
+                        y2={node.y}
+                        className={`constellation-core-ray ${isCoreActive ? 'is-active' : ''}`}
+                      />
+                    );
+                  })}
+                </svg>
+
+                {/* Central Star: Eslam Yasser MEAN Stack Core */}
                 <button
                   type="button"
-                  className={`planet-core ${activeTech?.isPlanet ? 'is-active-core' : ''}`}
+                  className={`celestial-core ${activeTarget?.isPlanet ? 'is-selected' : ''}`}
                   onClick={() =>
                     setActiveTech({
-                      name: 'Eslam Yasser • Full-Stack Core',
+                      name: 'Eslam Yasser • MEAN Stack Architecture',
                       category: 'core',
-                      role: 'Production Architecture • React & Angular & Node.js',
-                      desc: 'Unified full-stack engineering powering scalable reactive clients with resilient Express REST services and high-throughput MongoDB data models.',
+                      role: 'End-to-End Enterprise Full-Stack Engineering',
+                      desc: 'Unified architectural pipeline uniting reactive Angular SPAs, strictly-typed TypeScript contracts, high-throughput Express / Node.js microservices, and MongoDB document persistence.',
                       core: true,
-                      isPlanet: true
+                      isPlanet: true,
+                      accent: '#ffe14d'
                     })
                   }
-                  aria-label="Eslam Yasser Full-Stack Core Planet"
+                  onMouseEnter={() =>
+                    setHoveredTech({
+                      name: 'Eslam Yasser • MEAN Stack Architecture',
+                      category: 'core',
+                      role: 'End-to-End Enterprise Full-Stack Engineering',
+                      desc: 'Unified architectural pipeline uniting reactive Angular SPAs, strictly-typed TypeScript contracts, high-throughput Express / Node.js microservices, and MongoDB document persistence.',
+                      core: true,
+                      isPlanet: true,
+                      accent: '#ffe14d'
+                    })
+                  }
+                  onMouseLeave={() => setHoveredTech(null)}
+                  aria-label="Eslam Yasser Architecture Core"
                 >
-                  <span className="planet-core__pulse planet-core__pulse--1" aria-hidden="true"></span>
-                  <span className="planet-core__pulse planet-core__pulse--2" aria-hidden="true"></span>
-                  <span className="planet-core__inner">
-                    <Logo size={44} animated />
-                    <span className="planet-core__title">MEAN STACK</span>
-                    <span className="planet-core__badge">CORE ENGINE</span>
-                  </span>
+                  <span className="celestial-core__pulse celestial-core__pulse--1" aria-hidden="true"></span>
+                  <span className="celestial-core__pulse celestial-core__pulse--2" aria-hidden="true"></span>
+                  <span className="celestial-core__ring-halo" aria-hidden="true"></span>
+                  <div className="celestial-core__body">
+                    <Logo size={42} animated />
+                    <span className="celestial-core__brand">MEAN STACK</span>
+                    <span className="celestial-core__sub">CORE ENGINE</span>
+                  </div>
                 </button>
 
-                {/* Orbit 1: Daily Core Drivers (Inner Track) */}
-                <div className="orbit-track orbit-track--1" style={{ '--track-radius': '145px' }}>
-                  {orbit1Items.map((tech, i) => {
-                    const angle = (360 / orbit1Items.length) * i;
-                    const isDim = filter !== 'all' && filter !== tech.category;
-                    const isSelected = activeTech?.name === tech.name;
-                    return (
-                      <div
-                        key={tech.name}
-                        className={`orbit-node-anchor ${isDim ? 'is-dim' : ''} ${isSelected ? 'is-selected' : ''}`}
-                        style={{ '--angle': `${angle}deg` }}
-                      >
-                        <button
-                          type="button"
-                          className={`orbit-node ${tech.core ? 'is-core' : ''} orbit-node--${tech.category}`}
-                          onClick={() => setActiveTech(getTechInfo(tech.name, tech.category, tech.core))}
-                          onMouseEnter={() => setActiveTech(getTechInfo(tech.name, tech.category, tech.core))}
-                          aria-label={`${tech.name} - ${tech.category}`}
-                        >
-                          <span className="orbit-node__inner" style={{ '--angle': `${angle}deg` }}>
-                            <span className="orbit-node__icon">{renderTechIcon(tech.name)}</span>
-                            <span className="orbit-node__label">{tech.name}</span>
-                            {tech.core && (
-                              <span className="tech-card__beacon" title="Daily Production Driver">
-                                <span className="tech-card__ping"></span>
-                                <span className="tech-card__dot"></span>
-                              </span>
-                            )}
-                          </span>
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
+                {/* Planetary Celestial Nodes (20 Technologies) */}
+                {PLANETARY_NODES.map((node) => {
+                  const isDim = filter !== 'all' && filter !== node.category;
+                  const isSelected = activeTech?.id === node.id;
+                  const isHovered = hoveredTech?.id === node.id;
+                  const isConnectedToHover = activeTarget?.pipeline?.includes(node.id);
+                  const isHighlighted = isSelected || isHovered || isConnectedToHover;
 
-                {/* Orbit 2: Distributed & Client Architecture (Middle Track) */}
-                <div className="orbit-track orbit-track--2" style={{ '--track-radius': '245px' }}>
-                  {orbit2Items.map((tech, i) => {
-                    const angle = (360 / orbit2Items.length) * i;
-                    const isDim = filter !== 'all' && filter !== tech.category;
-                    const isSelected = activeTech?.name === tech.name;
-                    return (
-                      <div
-                        key={tech.name}
-                        className={`orbit-node-anchor ${isDim ? 'is-dim' : ''} ${isSelected ? 'is-selected' : ''}`}
-                        style={{ '--angle': `${angle}deg` }}
+                  return (
+                    <div
+                      key={node.id}
+                      className={`celestial-node celestial-node--tier${node.tier} ${isDim ? 'is-dim' : ''} ${isHighlighted ? 'is-highlighted' : ''} ${isSelected ? 'is-selected' : ''}`}
+                      style={{
+                        left: `${node.x}px`,
+                        top: `${node.y}px`,
+                        '--accent': node.accent
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="celestial-node__orb"
+                        onClick={() => setActiveTech(node)}
+                        onMouseEnter={() => setHoveredTech(node)}
+                        onMouseLeave={() => setHoveredTech(null)}
+                        aria-label={`${node.name} - ${node.role}`}
                       >
-                        <button
-                          type="button"
-                          className={`orbit-node ${tech.core ? 'is-core' : ''} orbit-node--${tech.category}`}
-                          onClick={() => setActiveTech(getTechInfo(tech.name, tech.category, tech.core))}
-                          onMouseEnter={() => setActiveTech(getTechInfo(tech.name, tech.category, tech.core))}
-                          aria-label={`${tech.name} - ${tech.category}`}
-                        >
-                          <span className="orbit-node__inner" style={{ '--angle': `${angle}deg` }}>
-                            <span className="orbit-node__icon">{renderTechIcon(tech.name)}</span>
-                            <span className="orbit-node__label">{tech.name}</span>
+                        <span className="celestial-node__halo" aria-hidden="true" style={{ borderColor: node.accent }}></span>
+                        <div className="celestial-node__icon">
+                          {renderTechIcon(node.name)}
+                        </div>
+                        {node.core && (
+                          <span className="celestial-node__beacon" title="Core Daily Driver" aria-hidden="true">
+                            <span className="celestial-node__beacon-ping" style={{ background: node.accent }}></span>
+                            <span className="celestial-node__beacon-dot" style={{ background: node.accent }}></span>
                           </span>
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Orbit 3: CS Foundations & Workflow (Outer Track) */}
-                <div className="orbit-track orbit-track--3" style={{ '--track-radius': '345px' }}>
-                  {orbit3Items.map((tech, i) => {
-                    const angle = (360 / orbit3Items.length) * i;
-                    const isDim = filter !== 'all' && filter !== tech.category;
-                    const isSelected = activeTech?.name === tech.name;
-                    return (
-                      <div
-                        key={tech.name}
-                        className={`orbit-node-anchor ${isDim ? 'is-dim' : ''} ${isSelected ? 'is-selected' : ''}`}
-                        style={{ '--angle': `${angle}deg` }}
-                      >
-                        <button
-                          type="button"
-                          className={`orbit-node ${tech.core ? 'is-core' : ''} orbit-node--${tech.category}`}
-                          onClick={() => setActiveTech(getTechInfo(tech.name, tech.category, tech.core))}
-                          onMouseEnter={() => setActiveTech(getTechInfo(tech.name, tech.category, tech.core))}
-                          aria-label={`${tech.name} - ${tech.category}`}
-                        >
-                          <span className="orbit-node__inner" style={{ '--angle': `${angle}deg` }}>
-                            <span className="orbit-node__icon">{renderTechIcon(tech.name)}</span>
-                            <span className="orbit-node__label">{tech.name}</span>
-                          </span>
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
+                        )}
+                      </button>
+                      <span className="celestial-node__label">{node.name}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Orbit HUD Readout & Active Satellite Inspector */}
-            <div className="cosmic-hud">
-              {activeTech ? (
-                <div className="cosmic-hud__card">
-                  <div className="cosmic-hud__icon">
-                    {activeTech.isPlanet ? <Logo size={32} animated /> : renderTechIcon(activeTech.name)}
+            {/* Observatory Architectural HUD */}
+            <div className="observatory-hud">
+              {activeTarget ? (
+                <div className="observatory-hud__card">
+                  <div className="observatory-hud__icon" style={{ borderColor: activeTarget.accent }}>
+                    {activeTarget.isPlanet ? <Logo size={32} animated /> : renderTechIcon(activeTarget.name)}
                   </div>
-                  <div className="cosmic-hud__details">
-                    <div className="cosmic-hud__head">
-                      <strong className="cosmic-hud__title">{activeTech.name}</strong>
-                      <span className={`cosmic-hud__tag cosmic-hud__tag--${activeTech.category}`}>
-                        {activeTech.category === 'frontend'
-                          ? 'Frontend'
-                          : activeTech.category === 'backend'
-                          ? 'Backend'
-                          : activeTech.category === 'core'
-                          ? 'Central Core'
-                          : 'Tools & CS'}
+                  <div className="observatory-hud__details">
+                    <div className="observatory-hud__meta">
+                      <strong className="observatory-hud__name">{activeTarget.name}</strong>
+                      <span className={`observatory-hud__badge observatory-hud__badge--${activeTarget.category}`}>
+                        {activeTarget.category === 'frontend'
+                          ? 'Client Tier'
+                          : activeTarget.category === 'backend'
+                          ? 'Server & APIs'
+                          : activeTarget.category === 'core'
+                          ? 'Architectural Nexus'
+                          : 'CS & Workflow'}
                       </span>
-                      {activeTech.core && !activeTech.isPlanet && (
-                        <span className="cosmic-hud__core-badge">
-                          <span className="tech-card__beacon is-static" aria-hidden="true"><span className="tech-card__dot"></span></span>
-                          Daily Driver
+                      {activeTarget.core && !activeTarget.isPlanet && (
+                        <span className="observatory-hud__core-tag">
+                          <span className="celestial-node__beacon-dot is-static" style={{ background: activeTarget.accent }}></span>
+                          Daily Production Driver
                         </span>
                       )}
                     </div>
-                    <p className="cosmic-hud__desc">{activeTech.desc}</p>
+                    <p className="observatory-hud__role">{activeTarget.role}</p>
+                    <p className="observatory-hud__desc">{activeTarget.desc}</p>
                   </div>
-                  <button
-                    type="button"
-                    className="cosmic-hud__close"
-                    onClick={() => setActiveTech(null)}
-                    aria-label="Dismiss inspector"
-                  >
-                    ✕
-                  </button>
+                  {activeTech && (
+                    <button
+                      type="button"
+                      className="observatory-hud__close"
+                      onClick={() => setActiveTech(null)}
+                      aria-label="Dismiss inspector"
+                    >
+                      ✕
+                    </button>
+                  )}
                 </div>
               ) : (
-                <div className="cosmic-hud__hint">
-                  <span className="cosmic-hud__hint-beacon" aria-hidden="true"></span>
-                  <span>Hover or tap any orbiting satellite or the central core to inspect production capabilities.</span>
+                <div className="observatory-hud__idle">
+                  <div className="observatory-hud__idle-beacon" aria-hidden="true"></div>
+                  <div>
+                    <strong>Interactive Architectural Constellation</strong>
+                    <span>Hover or tap any celestial node to trace its data pipeline and inspect production specifications.</span>
+                  </div>
                 </div>
               )}
 
-              {/* Orbit Controls (Pause / Resume & Status) */}
-              <div className="cosmic-controls">
-                <button
-                  type="button"
-                  className={`cosmic-controls__btn ${isOrbitPaused ? 'is-active' : ''}`}
-                  onClick={() => setIsOrbitPaused(!isOrbitPaused)}
-                  aria-label={isOrbitPaused ? 'Resume planetary orbit' : 'Pause planetary orbit'}
-                >
-                  {isOrbitPaused ? (
-                    <>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                        <polygon points="5 3 19 12 5 21 5 3" />
-                      </svg>
-                      <span>Resume Orbit</span>
-                    </>
-                  ) : (
-                    <>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                        <rect x="6" y="4" width="4" height="16" />
-                        <rect x="14" y="4" width="4" height="16" />
-                      </svg>
-                      <span>Pause Orbit</span>
-                    </>
-                  )}
-                </button>
-                <div className="cosmic-status-badge">
-                  <span className="cosmic-status-dot" aria-hidden="true"></span>
-                  <span>3 Synchronized Orbits • 20 Satellites</span>
+              {/* Status & Pipeline Legend */}
+              <div className="observatory-legend">
+                <div className="observatory-legend__item">
+                  <span className="observatory-legend__dot is-gold" aria-hidden="true"></span>
+                  <span>Tier 1: Core Daily Drivers</span>
+                </div>
+                <div className="observatory-legend__item">
+                  <span className="observatory-legend__dot is-blue" aria-hidden="true"></span>
+                  <span>Tier 2: Client &amp; Distributed APIs</span>
+                </div>
+                <div className="observatory-legend__item">
+                  <span className="observatory-legend__dot is-emerald" aria-hidden="true"></span>
+                  <span>Tier 3: CS Foundations &amp; DevOps</span>
                 </div>
               </div>
             </div>
