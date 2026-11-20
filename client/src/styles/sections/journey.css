@@ -1,4 +1,4 @@
-﻿/* ---------- Journey / timeline ---------- */
+/* ---------- Journey / timeline ---------- */
 .tabs {
   display: inline-flex;
   gap: 4px;
@@ -7,6 +7,7 @@
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
+  user-select: none;
 }
 
 .tab {
@@ -15,7 +16,10 @@
   font-size: 0.92rem;
   font-weight: 500;
   color: var(--mut);
-  transition: color 0.3s, background 0.4s var(--ease);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.25s, background 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s;
 }
 
 .tab:hover {
@@ -23,14 +27,31 @@
 }
 
 .tab.is-active {
-  color: var(--on-brand);
-  background: linear-gradient(120deg, hsl(var(--brand)), hsl(var(--cyan)));
+  color: var(--accent-ink, #0B1030) !important;
+  background: var(--accent-hex, #FFE14D);
+  border-color: var(--accent-hex, #FFE14D);
+  font-weight: 700;
+  box-shadow: 0 4px 18px -2px rgba(255, 225, 77, 0.45);
+}
+
+:root[data-theme="light"] .tabs {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(11, 16, 48, 0.12);
+  box-shadow: 0 4px 16px rgba(11, 16, 48, 0.05);
+}
+
+:root[data-theme="light"] .tab.is-active {
+  color: #ffffff !important;
+  background: hsl(var(--brand));
+  border-color: hsl(var(--brand));
+  box-shadow: 0 4px 16px -2px hsl(var(--brand) / 0.45);
 }
 
 .timeline {
   position: relative;
   padding-left: clamp(2.4rem, 5vw, 4rem);
-  max-width: 860px;
+  width: 100%;
+  max-width: 100%;
   min-height: 260px;
 }
 
@@ -137,5 +158,28 @@
 .tl__card p:last-child {
   color: var(--mut);
   max-width: 58ch;
+}
+
+@media (max-width: 540px) {
+  .tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+    gap: 3px;
+    padding: 4px;
+    margin-bottom: 1.8rem;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    flex-shrink: 0;
+    padding: 0.45rem 1rem;
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
 }
 
