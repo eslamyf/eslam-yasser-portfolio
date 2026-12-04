@@ -67,6 +67,7 @@
   --font-display: "Anton", "Lalezar", Impact, "Arial Narrow", sans-serif;
   --font-body:    "Inter", "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+  --font-ar:      "Lalezar", "Cairo", "Segoe UI", sans-serif;
 
   --ease:    cubic-bezier(0.22, 0.8, 0.2, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);

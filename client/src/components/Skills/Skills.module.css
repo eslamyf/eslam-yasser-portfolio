@@ -1,0 +1,1519 @@
+/* ===================== SKILLS: TUK-TUK STREET (Scoped Module) ===================== */
+.skills {
+  /* Section-specific scene tokens (day / light default) */
+  --plaster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  --asphalt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  --sky: linear-gradient(180deg, #1fa9c4 0%, #5fcfd0 26%, #ffd2a8 56%, #ff9e7d 76%, #ff7a7a 100%);
+  --skyline: #b77fa6;
+  --skyline-2: #9a6a9e;
+  --window-off: #25506a;
+  --window-glow: #ffe08a;
+  --road: #4a3a5c;
+  --sidewalk: #ffb38a;
+  --lamp-op: 0;
+  --night: 0;
+
+  /* Landmarks (day) */
+  --pyr-lit-1: #f6c98f;
+  --pyr-lit-2: #e3a971;
+  --pyr-sh-1: #c98463;
+  --pyr-sh-2: #a8675a;
+  --casing: #fbe6c6;
+  --stone-1: #e9c9a6;
+  --stone-2: #c99c86;
+  --dome-1: #d9c4c6;
+  --dome-2: #b49aa8;
+  --dome-3: #8a7088;
+  --tower-1: #e0a477;
+  --tower-2: #c9805a;
+  --tower-3: #a8634a;
+  --tower-line: rgba(110, 50, 30, 0.35);
+  --tower-win: #6f3f40;
+  --far: #d79a96;
+  --haze: #ffb59a;
+  --sun-1: #fff1c2;
+  --sun-2: #ffb36b;
+  --bird: #6b3b4f;
+  --flood-op: 0;
+
+  position: relative;
+  overflow: hidden;
+  padding: 74px 0 0;
+  background: var(--sky);
+  border-top: var(--border);
+  border-bottom: var(--border);
+  isolation: isolate;
+  transition: background 0.5s;
+}
+
+:global([data-theme="dark"]) .skills {
+  --sky: linear-gradient(180deg, #120a1d 0%, #1f1033 40%, #3a1d52 72%, #7a2f62 100%);
+  --skyline: #3a2350;
+  --skyline-2: #2c1a3f;
+  --road: #231833;
+  --sidewalk: #5a3a5c;
+  --lamp-op: 1;
+  --night: 1;
+  --pyr-lit-1: #4a2f52;
+  --pyr-lit-2: #3a2446;
+  --pyr-sh-1: #2c1a3a;
+  --pyr-sh-2: #21132e;
+  --casing: #5c3e60;
+  --stone-1: #5a3f5e;
+  --stone-2: #3d2848;
+  --dome-1: #7a6280;
+  --dome-2: #5a4464;
+  --dome-3: #3b2848;
+  --tower-1: #8a5a52;
+  --tower-2: #6a3f44;
+  --tower-3: #4a2a3a;
+  --tower-line: rgba(255, 200, 140, 0.22);
+  --tower-win: #ffd27a;
+  --far: #2a1a3c;
+  --haze: #3a1d52;
+  --sun-1: #fffbe8;
+  --sun-2: #c9b8d6;
+  --bird: transparent;
+  --flood-op: 0.55;
+}
+
+/* ---------- sky decor ---------- */
+.stars {
+  position: absolute;
+  inset: 0 0 50% 0;
+  z-index: -3;
+  opacity: var(--night);
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+
+.stars i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #fff;
+  border-radius: 50%;
+  animation: tw var(--t) ease-in-out infinite;
+  animation-delay: var(--dl);
+}
+
+@keyframes tw {
+  50% { opacity: 0.2; }
+}
+
+/* bunting (zeena) + fanous lanterns across the top */
+.zeena {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 84px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.flag {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: flutter 2.4s ease-in-out infinite;
+}
+
+@keyframes flutter {
+  50% { transform: rotate(7deg); }
+}
+
+.fanous {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: sway 3.2s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+.fanous .flame {
+  opacity: calc(0.35 + var(--night) * 0.65);
+  filter: drop-shadow(0 0 calc(var(--night) * 14px) #ffd45e);
+}
+
+/* ---------- compact header ---------- */
+.head {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.headCopy {
+  min-width: 0;
+}
+
+.headTopRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 11.5px var(--font-mono);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--accent);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 12px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.arTag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  font: 400 15px / 1.2 var(--font-ar);
+  letter-spacing: 0;
+  color: var(--accent);
+  background: rgba(42, 22, 56, 0.88);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 12px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.title {
+  font: 400 clamp(24px, 2.8vw, 38px) / 1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: 0;
+  background: var(--gradient-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 2.5px var(--ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(3px 3px 0 var(--ink));
+}
+
+.title span {
+  display: inline;
+  -webkit-text-stroke: 1.5px #fff;
+  background: none;
+  filter: none;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 5px 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.meter b {
+  font: 400 32px / 1 var(--font-display);
+  color: var(--primary-strong);
+}
+
+:global([data-theme="dark"]) .meter b {
+  color: var(--accent);
+}
+
+.meter small {
+  font: 700 10px / 1.3 var(--font-mono);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---------- stations (filters) ---------- */
+.stations {
+  max-width: 1280px;
+  margin: 8px auto 0;
+  padding: 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.stations button {
+  font: 800 13px var(--font-body);
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 11px 4px 6px;
+  cursor: pointer;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+}
+
+.stations button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.stations button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.stations button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.stations button[aria-pressed="true"] {
+  background: var(--primary-strong);
+  color: #fff;
+}
+
+.pin {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 1.5px solid var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+
+.stations em {
+  font: 700 11px var(--font-mono);
+  font-style: normal;
+  background: var(--accent);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.hint {
+  display: none;
+  text-align: center;
+  font: 700 11px var(--font-mono);
+  letter-spacing: 1.5px;
+  color: #fff;
+  text-shadow: 1px 1px 0 var(--ink);
+  margin-top: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- STREET (compact single-viewport composition) ---------- */
+.street {
+  position: relative;
+  margin-top: 0;
+  padding-top: 98px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  z-index: 2;
+}
+
+.street::-webkit-scrollbar {
+  display: none;
+}
+
+.lane {
+  position: relative;
+  min-width: 960px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.shops {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  align-items: end;
+  position: relative;
+  z-index: 2;
+}
+
+.shop {
+  scroll-snap-align: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  --wall: #2fbfa9;
+  --wall-d: #1f9a8a;
+  --sign: #2ba6b4;
+  cursor: pointer;
+  transition: filter 0.45s, transform 0.25s ease;
+}
+
+.shop:hover {
+  transform: translateY(-3px);
+}
+
+.shop.dim {
+  filter: saturate(0.35) brightness(0.78);
+}
+
+.shop.dim:hover {
+  filter: saturate(0.75) brightness(0.95);
+}
+
+/* upper floor (scaled cleanly for single-viewport fit) */
+.upper {
+  height: calc(var(--uh, 120px) * 0.38);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0.14)),
+    var(--plaster),
+    var(--wall);
+  background-blend-mode: normal, multiply, normal;
+  border: none;
+  box-shadow: inset 0 0 0 1px rgba(20, 8, 30, 0.25);
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 14px;
+}
+
+.upper::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.22));
+}
+
+.roof {
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  top: -8px;
+  height: 9px;
+  border: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.25)), var(--wall-d);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.18);
+}
+
+.dish {
+  position: absolute;
+  top: -24px;
+  left: 16px;
+  width: 24px;
+  height: 20px;
+}
+
+.tank {
+  position: absolute;
+  top: -26px;
+  right: 18px;
+  width: 18px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  background: linear-gradient(90deg, #5d8fb0, #2f5872);
+}
+
+.win {
+  width: 22px;
+  height: 26px;
+  border: 3px solid #efe4d2;
+  border-radius: 11px 11px 0 0;
+  background: linear-gradient(160deg, #4c7d93, #1d3b4d 70%);
+  box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.45), 0 2px 0 rgba(0, 0, 0, 0.15);
+  position: relative;
+  transition: background 0.5s, box-shadow 0.5s;
+}
+
+:global([data-theme="dark"]) .win.on {
+  background: var(--window-glow);
+  box-shadow: 0 0 18px rgba(255, 212, 94, 0.6);
+}
+
+.win::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 2.5px;
+  height: 11px;
+  border-radius: 2px;
+  background: #8fe0ea;
+  opacity: 0.8;
+}
+
+.ac {
+  position: absolute;
+  bottom: 4px;
+  right: 22%;
+  width: 20px;
+  height: 11px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, #f4f5f6, #c9cdd1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.laundry {
+  position: absolute;
+  left: 12%;
+  right: 30%;
+  bottom: -1px;
+  height: 12px;
+}
+
+/* clickable shop sign */
+.sign {
+  position: relative;
+  width: 100%;
+  border: none;
+  background: linear-gradient(180deg, #2c1d3a, #160d20);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding: 5px 8px 4px;
+  text-align: center;
+  cursor: pointer;
+  z-index: 5;
+  transition: box-shadow 0.25s ease;
+}
+
+.sign:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.shop.activeShop .sign {
+  box-shadow:
+    0 0 0 2.5px var(--accent),
+    0 6px 16px rgba(255, 212, 94, 0.45);
+}
+
+.ar {
+  display: block;
+  font: 400 19px / 1.1 var(--font-ar);
+  color: var(--sign);
+  letter-spacing: 0;
+  direction: rtl;
+}
+
+.en {
+  display: block;
+  font: 700 9.5px var(--font-mono);
+  letter-spacing: 2px;
+  color: #fff6ea;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+:global([data-theme="dark"]) .ar {
+  text-shadow: 0 0 8px var(--sign), 0 0 18px var(--sign);
+  animation: neon 6s infinite;
+}
+
+@keyframes neon {
+  0%, 19%, 23%, 60%, 100% { opacity: 1; }
+  20%, 22%, 61% { opacity: 0.35; }
+}
+
+.hang {
+  position: absolute;
+  right: -6px;
+  top: 100%;
+  margin-top: 4px;
+  background: #fff6ea;
+  color: #2a1638;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  font: 700 9.5px var(--font-mono);
+  padding: 2px 6px;
+  transform-origin: 50% -8px;
+  animation: swing 3s ease-in-out infinite;
+  z-index: 4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.hang::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  height: 8px;
+  border-left: 1.5px solid var(--ink);
+}
+
+@keyframes swing {
+  50% { transform: rotate(-6deg); }
+}
+
+/* awning with scalloped edge */
+.awning {
+  height: 18px;
+  border: none;
+  position: relative;
+  z-index: 2;
+  background: repeating-linear-gradient(90deg, var(--aw1, #ff5d7a) 0 20px, #efe6d8 20px 40px);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25);
+}
+
+.awning::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.08) 40%, rgba(0, 0, 0, 0.22));
+  pointer-events: none;
+}
+
+.awning::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -9px;
+  height: 10px;
+  background:
+    radial-gradient(circle at 10px 0, var(--aw1, #ff5d7a) 9px, transparent 10px) 0 0 / 40px 10px repeat-x,
+    radial-gradient(circle at 10px 0, #efe6d8 9px, transparent 10px) 20px 0 / 40px 10px repeat-x;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25));
+}
+
+/* storefront window */
+.front {
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0.16)),
+    var(--plaster),
+    var(--wall);
+  background-blend-mode: normal, multiply, normal;
+  border: none;
+  box-shadow: inset 0 0 0 1px rgba(20, 8, 30, 0.25);
+  padding: 13px 8px 8px;
+}
+
+.front::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.22));
+  z-index: 0;
+}
+
+.window {
+  position: relative;
+  z-index: 1;
+  height: 158px;
+  background: linear-gradient(180deg, #3b2a52, #2a1d3f);
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 4px #6b4030, inset 0 8px 16px rgba(0, 0, 0, 0.6);
+}
+
+:global([data-theme="dark"]) .window {
+  background: linear-gradient(180deg, #5a3a2a, #3b2620);
+  box-shadow: inset 0 0 0 4px #7a4a33, 0 0 28px rgba(255, 212, 94, 0.32);
+}
+
+.shelves {
+  position: absolute;
+  inset: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 31px;
+  gap: 5px 6px;
+  align-content: start;
+}
+
+.shelves::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, transparent 0 31px, #c98a4e 31px 34px, transparent 34px 36px);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+  background: #fff6ea;
+  color: #2a1638;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 7px;
+  font: 800 10.5px / 1.05 var(--font-body);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+  transform: translateY(20px) scale(0.65);
+  opacity: 0;
+  align-self: end;
+  margin-bottom: 3px;
+  transition: transform 0.2s;
+  min-width: 0;
+}
+
+.item span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item img,
+.ico,
+.fb {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  object-fit: contain;
+}
+
+.ico {
+  display: grid;
+  place-items: center;
+}
+
+.ico svg {
+  width: 16px;
+  height: 16px;
+}
+
+.fb {
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--accent);
+  font: 700 9px var(--font-mono);
+  display: grid;
+  place-items: center;
+}
+
+.core {
+  background: #ffd45e;
+}
+
+.core::after {
+  content: "★";
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary-strong);
+  color: #fff;
+  border: 1.5px solid var(--ink);
+  font-size: 9px;
+  display: grid;
+  place-items: center;
+  animation: spin 6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.shop.open .item {
+  animation: popIn 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+  animation-delay: calc(0.42s + var(--i) * 0.06s);
+}
+
+@keyframes popIn {
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.shop.open .item:hover {
+  transform: translateY(-3px) rotate(-1.5deg);
+}
+
+/* rolling metal shutter (الصاج) */
+.shutter {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 4px;
+  transition: transform 0.8s cubic-bezier(0.6, 0, 0.3, 1);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.15), rgba(0, 0, 0, 0.15)),
+    repeating-linear-gradient(180deg, #c3c9d0 0 10px, #8b939e 10px 12px, #dde2e7 12px 13px);
+  display: grid;
+  place-items: center;
+}
+
+.shutter::after {
+  content: "";
+  position: absolute;
+  left: 44%;
+  right: 44%;
+  bottom: 7px;
+  height: 7px;
+  border-radius: 3px;
+  background: #4a525c;
+}
+
+.graf {
+  font: 400 21px / 1.1 var(--font-ar);
+  color: var(--sign);
+  -webkit-text-stroke: 1px var(--ink);
+  transform: rotate(-7deg);
+  text-align: center;
+  direction: rtl;
+  padding: 0 8px;
+}
+
+.graf small {
+  display: block;
+  font: 700 9.5px var(--font-mono);
+  letter-spacing: 1.5px;
+  -webkit-text-stroke: 0;
+  color: var(--ink);
+  direction: ltr;
+  margin-top: 5px;
+}
+
+.shop.open .shutter {
+  transform: translateY(-100%);
+}
+
+/* interactive rooftop sleeping/walking cat */
+.roofCat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 9;
+  transform: translate(var(--cx, 0px), calc(var(--cy, 0px) - 31px));
+  transition: transform var(--cdur, 0s) cubic-bezier(0.35, 0.05, 0.25, 1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.roofCat:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.catSprite {
+  display: block;
+  width: 46px;
+  transform-origin: 50% 100%;
+  transition: transform 0.2s ease;
+}
+
+.roofCat:hover .catSprite {
+  transform: scale(1.1);
+}
+
+.catLeft .catSprite {
+  transform: scaleX(-1);
+}
+
+.roofCat.catLeft:hover .catSprite {
+  transform: scaleX(-1) scale(1.1);
+}
+
+.catSprite svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+/* Startled jump animation */
+.catStartled .catSprite {
+  animation: catStartleJump 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes catStartleJump {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-20px) scale(1.12) rotate(-6deg); }
+  65% { transform: translateY(-4px) scale(0.96) rotate(4deg); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Trotting bounce + animated legs while walking between roofs */
+.catWalking .catSprite {
+  animation: catTrot 0.24s ease-in-out infinite alternate;
+}
+
+.catLeft.catWalking .catSprite {
+  animation: catTrotLeft 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes catTrot {
+  from { transform: translateY(0) rotate(-3deg); }
+  to { transform: translateY(-6px) rotate(3deg); }
+}
+
+@keyframes catTrotLeft {
+  from { transform: scaleX(-1) translateY(0) rotate(-3deg); }
+  to { transform: scaleX(-1) translateY(-6px) rotate(3deg); }
+}
+
+.catLegA {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: legSwingA 0.22s ease-in-out infinite alternate;
+}
+
+.catLegB {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: legSwingB 0.22s ease-in-out infinite alternate;
+}
+
+@keyframes legSwingA {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(18deg); }
+}
+
+@keyframes legSwingB {
+  from { transform: rotate(18deg); }
+  to { transform: rotate(-18deg); }
+}
+
+.tail {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: tail 2.6s ease-in-out infinite;
+}
+
+@keyframes tail {
+  50% { transform: rotate(-24deg); }
+}
+
+.zzz {
+  position: absolute;
+  top: -16px;
+  left: 62%;
+  font: 700 10px var(--font-mono);
+  color: #fff;
+  text-shadow: 1px 1px 0 var(--ink);
+  animation: zz 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes zz {
+  0% { opacity: 0; transform: translate(0, 4px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(8px, -10px); }
+}
+
+.catBang {
+  position: absolute;
+  top: -24px;
+  right: -2px;
+  font: 900 18px var(--font-body);
+  color: var(--primary);
+  text-shadow: 2px 2px 0 var(--ink);
+  animation: bangPop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1);
+  pointer-events: none;
+}
+
+@keyframes bangPop {
+  from { opacity: 0; transform: scale(0.3) translateY(8px); }
+  to { opacity: 1; transform: scale(1.15) translateY(-4px); }
+}
+
+/* Cat comic speech bubble floating cleanly in the open sky above the roof */
+.catBubble {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) scale(0);
+  transform-origin: 50% 100%;
+  white-space: nowrap;
+  background: #fff6ea;
+  color: #2a1638;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 4px 10px;
+  font: 400 13.5px / 1.2 var(--font-ar);
+  letter-spacing: 0;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+  pointer-events: none;
+  z-index: 15;
+}
+
+.catBubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  border: 6px solid transparent;
+  border-top-color: var(--ink);
+  transform: translateX(-50%);
+}
+
+.catBubbleOn {
+  transform: translateX(-50%) scale(1);
+}
+
+/* Keep bubble safely inside screen on leftmost / rightmost roofs */
+.catBubbleLeftEdge {
+  left: 0;
+  transform: translateX(-8%) scale(0);
+  transform-origin: 18% 100%;
+}
+
+.catBubbleLeftEdge.catBubbleOn {
+  transform: translateX(-8%) scale(1);
+}
+
+.catBubbleLeftEdge::after {
+  left: 24px;
+}
+
+.catBubbleRightEdge {
+  left: auto;
+  right: 0;
+  transform: translateX(8%) scale(0);
+  transform-origin: 82% 100%;
+}
+
+.catBubbleRightEdge.catBubbleOn {
+  transform: translateX(8%) scale(1);
+}
+
+.catBubbleRightEdge::after {
+  left: auto;
+  right: 24px;
+  transform: none;
+}
+
+/* ---------- sidewalk & road ---------- */
+.sidewalk {
+  z-index: 3;
+  height: 20px;
+  background: var(--sidewalk);
+  border: none;
+  margin: 0 -20px;
+  position: relative;
+  background-image: repeating-linear-gradient(90deg, transparent 0 44px, rgba(42, 22, 56, 0.18) 44px 46px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), inset 0 -4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.curb {
+  height: 8px;
+  margin: 0 -20px;
+  border-bottom: none;
+  background: repeating-linear-gradient(90deg, #111 0 22px, #f6f1e8 22px 44px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.road {
+  height: 68px;
+  background: var(--asphalt), var(--road);
+  margin: 0 -20px;
+  position: relative;
+  transition: background 0.5s;
+}
+
+.road::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;
+  height: 3.5px;
+  background: repeating-linear-gradient(90deg, #f2efe6 0 46px, transparent 46px 92px);
+  opacity: 0.75;
+}
+
+.lamp {
+  position: absolute;
+  bottom: 100%;
+  width: 7px;
+  height: 108px;
+  border: none;
+  background: linear-gradient(90deg, #2a7d69, #143f35);
+  z-index: 3;
+}
+
+.lamp::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: -9px;
+  width: 24px;
+  height: 18px;
+  background: #fff1b8;
+  border: 2px solid #143f35;
+  border-radius: 4px 4px 10px 10px;
+  box-shadow: 0 0 calc(var(--lamp-op) * 30px) calc(var(--lamp-op) * 12px) rgba(255, 220, 120, 0.7);
+}
+
+.lamp::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 210px;
+  height: 190px;
+  transform: translateX(-50%);
+  opacity: calc(var(--lamp-op) * 0.35);
+  background: radial-gradient(ellipse at 50% 0, rgba(255, 220, 120, 0.9), transparent 65%);
+  pointer-events: none;
+}
+
+/* ---------- landmarks behind the houses (proportioned to rise above roofs in 1 viewport) ---------- */
+.landmarks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 84px;
+  height: 410px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.landmarks svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.flood {
+  opacity: var(--flood-op);
+  transition: opacity 0.6s;
+}
+
+.beacon {
+  animation: beacon 1.6s steps(1) infinite;
+}
+
+@keyframes beacon {
+  50% { opacity: 0.15; }
+}
+
+.birds {
+  animation: birds 18s ease-in-out infinite;
+}
+
+@keyframes birds {
+  50% { transform: translate(50px, -14px); }
+}
+
+/* ---------- THE TUK-TUK ---------- */
+.tuk {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  width: 148px;
+  z-index: 8;
+  cursor: pointer;
+  transform: translateX(var(--x, -180px));
+  transition: transform var(--dur, 1.4s) cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+
+.tuk:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.flip {
+  transition: transform 0.35s;
+}
+
+.tuk.left .flip {
+  transform: scaleX(-1);
+}
+
+.decal {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s;
+}
+
+.tuk.left .decal {
+  transform: scaleX(-1);
+}
+
+/* Egyptian driver wave & horn bounce */
+.driver {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.tuk.honking .driver {
+  animation: driverBob 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes driverBob {
+  to { transform: translateY(-2.5px) rotate(2deg); }
+}
+
+.driverWave {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 85% 95%;
+  transition: opacity 0.2s;
+}
+
+.tuk.honking .driverWave {
+  opacity: 1;
+  animation: driverWave 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes driverWave {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(16deg); }
+}
+
+.hornNote {
+  position: absolute;
+  top: 4px;
+  right: -4px;
+  font: 800 18px var(--font-body);
+  color: var(--accent);
+  text-shadow: 2px 2px 0 var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hornNote2 {
+  right: 12px;
+  top: -6px;
+  color: var(--primary);
+}
+
+.tuk.left .hornNote {
+  right: auto;
+  left: -4px;
+}
+
+.tuk.left .hornNote2 {
+  right: auto;
+  left: 12px;
+}
+
+.tuk.honking .hornNote {
+  animation: noteFloat 1.1s ease-out infinite;
+}
+
+.tuk.honking .hornNote2 {
+  animation: noteFloat 1.1s 0.35s ease-out infinite;
+}
+
+@keyframes noteFloat {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.7); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(12px, -28px) scale(1.25) rotate(12deg); }
+}
+
+.leds circle {
+  fill: #ffd45e;
+  opacity: calc(0.25 + var(--night) * 0.75);
+  filter: drop-shadow(0 0 calc(var(--night) * 4px) #ffd45e);
+}
+
+.leds circle:nth-child(3n + 1) {
+  fill: #5fe0d0;
+  filter: drop-shadow(0 0 calc(var(--night) * 4px) #5fe0d0);
+}
+
+.leds circle:nth-child(3n + 2) {
+  fill: #ff6f91;
+  filter: drop-shadow(0 0 calc(var(--night) * 4px) #ff6f91);
+}
+
+.headGlow,
+.tailGlow {
+  opacity: calc(var(--lamp-op) * 0.9);
+}
+
+.tuk svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: none;
+}
+
+.tuk.moving .body,
+.tuk.honking .body {
+  animation: bounce 0.22s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  50% { transform: translateY(-2px) rotate(-0.4deg); }
+}
+
+.wheel {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.tuk.moving .wheel {
+  animation: roll 0.4s linear infinite;
+}
+
+@keyframes roll {
+  to { transform: rotate(360deg); }
+}
+
+.beam {
+  opacity: calc(var(--lamp-op) * 0.8);
+  transition: opacity 0.5s;
+}
+
+.puff {
+  position: absolute;
+  left: 0;
+  bottom: 20px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 215, 225, 0.8), rgba(220, 215, 225, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(1px);
+}
+
+.tuk.moving .puff {
+  animation: puff 1s ease-out infinite;
+}
+
+.tuk.moving .puff:nth-of-type(2) {
+  animation-delay: 0.33s;
+}
+
+.tuk.moving .puff:nth-of-type(3) {
+  animation-delay: 0.66s;
+}
+
+@keyframes puff {
+  0% { opacity: 0.9; transform: translate(0, 0) scale(0.4); }
+  100% { opacity: 0; transform: translate(-34px, -22px) scale(1.5); }
+}
+
+/* Comic speech bubble positioned beside the tuk-tuk ON THE ROAD (never overlaps shop skills!) */
+.bubble {
+  position: absolute;
+  bottom: 16px;
+  left: calc(100% + 12px);
+  transform: translateX(-8px) scale(0);
+  transform-origin: 0% 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  background: #fff;
+  color: #2a1638;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 5px 11px 5px 8px;
+  font: 400 14.5px / 1.2 var(--font-ar);
+  letter-spacing: 0;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.28s cubic-bezier(0.2, 1.6, 0.4, 1);
+  pointer-events: none;
+  z-index: 12;
+}
+
+.bubbleAvatar {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: block;
+}
+
+.bubbleAvatar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bubbleMsg {
+  display: block;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  border: 8px solid transparent;
+  border-right-color: var(--ink);
+  transform: translateY(-50%);
+}
+
+.tuk.talk .bubble {
+  transform: translateX(0) scale(1);
+}
+
+/* Flip bubble to the LEFT of the tuk-tuk when visiting right-side shops */
+.bubble.bubbleLeft {
+  left: auto;
+  right: calc(100% + 12px);
+  transform: translateX(8px) scale(0);
+  transform-origin: 100% 50%;
+}
+
+.bubble.bubbleLeft::after {
+  right: auto;
+  left: 100%;
+  border-right-color: transparent;
+  border-left-color: var(--ink);
+}
+
+.tuk.talk .bubble.bubbleLeft {
+  transform: translateX(0) scale(1);
+}
+
+/* ---------- Mobile Responsive ---------- */
+@media (max-width: 760px) {
+  .skills {
+    padding-top: 56px;
+  }
+
+  .zeena {
+    height: 66px;
+  }
+
+  .head {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .title span {
+    display: block;
+  }
+
+  .meter {
+    justify-self: start;
+  }
+
+  .lane {
+    min-width: calc(4 * 265px + 3 * 14px + 40px);
+  }
+
+  .shops {
+    gap: 14px;
+  }
+
+  .hint {
+    display: block;
+  }
+
+  .stations {
+    gap: 7px;
+  }
+
+  .arTag {
+    margin-left: 0;
+    font-size: 13.5px;
+  }
+
+  .stations button {
+    font-size: 12.5px;
+    padding: 5px 10px 5px 6px;
+    gap: 6px;
+  }
+
+  .pin {
+    width: 19px;
+    height: 19px;
+    font-size: 10px;
+  }
+
+  .street {
+    padding-top: 112px;
+  }
+
+  .landmarks {
+    bottom: 132px;
+    height: 410px;
+  }
+
+  .road {
+    height: 106px;
+  }
+
+  .road::before {
+    top: 56px;
+  }
+
+  .tuk {
+    width: 142px;
+    bottom: 44px;
+  }
+
+  /* On mobile, place bubble cleanly on the lower road lane below the tuk-tuk */
+  .bubble,
+  .bubble.bubbleLeft {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: calc(100% + 4px);
+    transform: translateX(-50%) scale(0);
+    transform-origin: 50% 0%;
+    max-width: 88vw;
+    font-size: 13.5px;
+  }
+
+  .bubble::after,
+  .bubble.bubbleLeft::after {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 100%;
+    border: 7px solid transparent;
+    border-bottom-color: var(--ink);
+    transform: translateX(-50%);
+  }
+
+  .tuk.talk .bubble,
+  .tuk.talk .bubble.bubbleLeft {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+/* ---------- Reduced Motion (Scoped) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .skills,
+  .skills *,
+  .skills *::before,
+  .skills *::after {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .item {
+    opacity: 1;
+    transform: none;
+  }
+}

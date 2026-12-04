@@ -6,7 +6,7 @@ import { HeroWorkstation } from '../components/home/HeroWorkstation';
 import { AboutSection } from '../components/home/AboutSection';
 import { ServicesSection } from '../components/home/ServicesSection';
 import { ProjectsSection } from '../components/home/ProjectsSection';
-import { ExplodedSkills } from '../components/home/ExplodedSkills';
+import { Skills } from '../components/Skills';
 import { JourneySection } from '../components/home/JourneySection';
 import { TestimonialsSection } from '../components/home/TestimonialsSection';
 import { ContactSection } from '../components/home/ContactSection';
@@ -136,7 +136,7 @@ export const HomePage = () => {
         <AboutSection />
         <ServicesSection />
         <ProjectsSection />
-        <ExplodedSkills />
+        <Skills />
         <JourneySection />
         <TestimonialsSection />
         <ContactSection />

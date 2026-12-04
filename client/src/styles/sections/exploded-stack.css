@@ -1,0 +1,160 @@
+/* ---------- Skills · 3D Exploded Stack (Cairo Sunset) ---------- */
+.exploded-stack {
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.xs {
+  --s: min(38vw, 360px, 46svh);
+  --gap: 82;
+  position: relative;
+  margin-top: clamp(1rem, 3vw, 2rem);
+}
+
+.xs__pin {
+  padding-block: 1rem 3rem;
+}
+
+.xs__grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.xs__stage {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--s) * 1.7);
+  perspective: 1000px;
+}
+
+.xs__scene {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  transform-style: preserve-3d;
+  translate: 0 calc(var(--gap) * 0.8px);
+  transform: rotateX(58deg) rotateZ(calc(-42deg + var(--xr, 0) * 16deg));
+}
+
+.slab {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  transform: translateZ(calc((3 - var(--i)) * var(--gap) * 1px));
+  border: var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-hard);
+  cursor: pointer;
+  transition: border-color 0.4s, box-shadow 0.4s, opacity 0.4s, background-color 0.4s;
+}
+
+.slab.is-on {
+  background: var(--surface-2);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--accent), var(--shadow-hard-lg);
+}
+
+.js:not(.no-motion) .slab:not(.is-on) {
+  opacity: 0.65;
+}
+
+.slab__label {
+  position: absolute;
+  left: 7%;
+  bottom: 6%;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: calc(var(--s) * 0.12);
+  letter-spacing: -0.02em;
+  color: var(--primary-text);
+}
+
+.slab__tag {
+  position: absolute;
+  right: 6%;
+  top: 5%;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: calc(var(--s) * 0.045);
+  color: var(--text-muted);
+}
+
+.xs__item {
+  padding: 1rem 0 1rem 1.6rem;
+  border-left: 4px solid var(--line);
+  cursor: pointer;
+  transition: opacity 0.4s, border-color 0.4s, transform 0.5s var(--ease);
+}
+
+.xs__item h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(20px, 2vw, 26px);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.xs__item h3 small {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--primary-text);
+}
+
+.xs__body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.5s var(--ease);
+}
+
+.xs__body > div {
+  overflow: hidden;
+}
+
+.xs__item p {
+  max-width: 68ch;
+  margin: 0.5rem 0 1rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+.js:not(.no-motion) .xs {
+  height: calc(100vh + (var(--layers, 4) - 1) * 32vh);
+  height: calc(100svh + (var(--layers, 4) - 1) * 32svh);
+  position: relative;
+}
+
+.js:not(.no-motion) .xs__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 0;
+}
+
+.js:not(.no-motion) .xs__grid {
+  width: 100%;
+}
+
+.js:not(.no-motion) .xs__item:not(.is-on) {
+  opacity: 0.65;
+  border-left-color: var(--line);
+}
+
+.js:not(.no-motion) .xs__item:not(.is-on) .xs__body {
+  grid-template-rows: 0fr;
+}
+
+.js:not(.no-motion) .xs__item.is-on {
+  border-left-color: var(--primary);
+  transform: translateX(8px);
+}
