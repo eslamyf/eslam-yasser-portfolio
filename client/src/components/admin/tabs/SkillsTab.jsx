@@ -205,7 +205,7 @@ export const SkillsTab = ({
                         style={{
                           height: '100%',
                           width: `${prof}%`,
-                          background: 'linear-gradient(90deg, hsl(var(--brand)), #38bdf8)',
+                          background: 'linear-gradient(90deg, var(--primary-strong), var(--teal))',
                           borderRadius: '999px',
                           transition: 'width 0.4s ease'
                         }}

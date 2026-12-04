@@ -336,7 +336,7 @@ export const ExplodedSkills = () => {
                   <div className="tech-card__icon">{renderTechIcon(s.name)}</div>
                   <span className="tech-card__name">{s.name}</span>
                   {s.core && (
-                    <span className="tech-card__beacon" title="Core Daily Driver" aria-label="Core Daily Driver">
+                    <span className="tech-card__beacon" title="Core Daily Driver" aria-hidden="true">
                       <span className="tech-card__ping"></span>
                       <span className="tech-card__dot"></span>
                     </span>
@@ -377,7 +377,7 @@ export const ExplodedSkills = () => {
                   <div className="tech-card__icon">{renderTechIcon(s.name)}</div>
                   <span className="tech-card__name">{s.name}</span>
                   {s.core && (
-                    <span className="tech-card__beacon" title="Core Daily Driver" aria-label="Core Daily Driver">
+                    <span className="tech-card__beacon" title="Core Daily Driver" aria-hidden="true">
                       <span className="tech-card__ping"></span>
                       <span className="tech-card__dot"></span>
                     </span>

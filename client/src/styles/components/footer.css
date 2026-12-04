@@ -1,9 +1,10 @@
-/* ---------- Footer ---------- */
+/* ---------- Footer (Cairo Sunset Poster Style) ---------- */
 .footer {
   position: relative;
-  padding: clamp(3rem, 8vw, 6rem) 0 2rem;
+  padding: clamp(3rem, 7vw, 5.5rem) 0 2rem;
   overflow: hidden;
-  border-top: 1px solid var(--line);
+  border-top: var(--border);
+  background: var(--surface-2);
 }
 
 .footer__giant {
@@ -14,8 +15,8 @@
   overflow: hidden;
   user-select: none;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, var(--hero-stroke) 40%, transparent 100%);
+  mask-image: linear-gradient(to bottom, var(--hero-stroke) 40%, transparent 100%);
 }
 
 .footer__giant svg {
@@ -26,28 +27,31 @@
 
 .footer__giant-svg-text {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 400;
+  text-transform: uppercase;
   font-size: 130px;
-  letter-spacing: -0.05em;
-  fill: none;
-  stroke: hsl(var(--brand) / 0.35);
-  stroke-width: 2px;
-  transition: stroke 0.4s var(--ease);
+  letter-spacing: 6px;
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 4px;
+  paint-order: stroke fill;
+  transition: fill 0.3s var(--ease);
 }
 
 .footer:hover .footer__giant-svg-text {
-  stroke: hsl(var(--brand) / 0.8);
+  fill: var(--primary);
 }
 
 .footer__admin-link {
-  color: var(--mut);
-  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
   transition: color 0.2s var(--ease);
   text-decoration: none;
 }
 
 .footer__admin-link:hover {
-  color: var(--strong);
+  color: var(--primary-text);
 }
 
 .footer__row {
@@ -56,8 +60,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 2.2rem;
-  color: var(--mut);
+  margin-top: 2rem;
+  color: var(--text-muted);
+  font-weight: 600;
   font-size: 0.9rem;
 }
 
@@ -67,6 +72,7 @@
   gap: 0.5rem;
   font-family: var(--font-mono);
   font-size: 0.82rem;
+  color: var(--text);
 }
 
 .footer__top {
@@ -74,15 +80,19 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  transition: background 0.3s, color 0.3s, transform 0.4s var(--ease);
+  border-radius: var(--radius-pill);
+  border: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-hard-sm);
+  transition: background-color 0.2s, color 0.2s, transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
 
 .footer__top:hover {
-  background: hsl(var(--brand));
-  color: var(--on-brand);
-  transform: translateY(-4px);
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hard);
 }
 
 .toast {
@@ -92,19 +102,19 @@
   z-index: 160;
   transform: translate(-50%, 30px);
   opacity: 0;
-  padding: 0.8rem 1.3rem;
-  border-radius: 999px;
+  padding: 0.8rem 1.4rem;
+  border-radius: var(--radius-pill);
   font-size: 0.9rem;
-  font-weight: 500;
-  background: rgb(var(--ov2) / 0.92);
-  border: 1px solid hsl(var(--brand) / 0.5);
-  backdrop-filter: blur(14px);
+  font-weight: 800;
+  color: var(--text);
+  background: var(--surface);
+  border: var(--border);
+  box-shadow: var(--shadow-hard);
   pointer-events: none;
-  transition: opacity 0.4s, transform 0.5s var(--ease);
+  transition: opacity 0.3s, transform 0.4s var(--ease);
 }
 
 .toast.is-show {
   opacity: 1;
   transform: translate(-50%, 0);
 }
-

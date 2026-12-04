@@ -1,12 +1,11 @@
-﻿/* ---------- Tech strip (logos) ---------- */
+/* ---------- Tech strip (Cairo Sunset Ticker) ---------- */
 .strip {
   position: relative;
   overflow: hidden;
-  border-block: 1px solid var(--line);
-  background: var(--bg-2);
-  padding-block: 1.1rem;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  border-block: var(--border);
+  background: var(--accent);
+  color: var(--on-accent);
+  padding-block: 0.95rem;
 }
 
 .strip .strip__track {
@@ -32,14 +31,12 @@
 }
 
 .strip .strip__group li::after {
-  content: "";
-  width: 5px;
-  height: 5px;
-  margin-inline: clamp(14px, 1.4vw, 20px);
-  border-radius: 1px;
-  transform: rotate(45deg);
-  background: var(--dim);
-  opacity: 0.6;
+  content: "✦";
+  margin-inline: clamp(14px, 1.6vw, 22px);
+  color: var(--primary);
+  font-size: 1.05rem;
+  line-height: 1;
+  font-weight: 700;
 }
 
 .strip .logo img {
@@ -47,8 +44,7 @@
   height: 32px;
   opacity: 1;
   object-fit: contain;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.25));
-  transition: transform 0.3s var(--ease);
+  transition: transform 0.25s var(--ease);
 }
 
 .strip .logo:hover img {
@@ -56,9 +52,15 @@
 }
 
 .logo__txt {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.3rem;
-  color: var(--mut);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  color: var(--on-accent);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .strip .strip__track {
+    animation: none !important;
+  }
+}

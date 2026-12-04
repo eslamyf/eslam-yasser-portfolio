@@ -25,7 +25,7 @@ export const SecurityTab = ({
           <div className="admin-card-header">
             <div>
               <h3 className="admin-card-title" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <i className="fa-solid fa-key" style={{ color: 'hsl(var(--brand))' }}></i>
+                <i className="fa-solid fa-key" style={{ color: 'var(--primary-strong)' }}></i>
                 تغيير كلمة المرور
               </h3>
               <p className="admin-card-sub">أدخل كلمة المرور الحالية والجديدة لتحديث بيانات دخولك</p>

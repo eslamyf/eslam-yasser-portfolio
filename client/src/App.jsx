@@ -43,7 +43,7 @@ export const App = () => {
         <ToastProvider>
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <ScrollToTop />
-            <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--bg, #0A0E2E)' }} />}>
+            <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--bg)' }} />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route

@@ -222,7 +222,7 @@ export const VaultCertificates = () => {
                             className="vc__preview vc__preview--doc"
                             title="View PDF Credential"
                           >
-                            <div style={{ textAlign: 'center', padding: '0.8rem', color: 'hsl(var(--brand))' }}>
+                            <div style={{ textAlign: 'center', padding: '0.8rem', color: 'var(--primary-text)' }}>
                               <IconShield style={{ width: '28px', height: '28px', margin: '0 auto 4px', display: 'block' }} />
                               <span style={{ fontSize: '0.72rem', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>PDF Document</span>
                             </div>
@@ -262,8 +262,8 @@ export const VaultCertificates = () => {
             position: 'fixed',
             inset: 0,
             zIndex: 350,
-            background: 'rgba(3, 10, 22, 0.88)',
-            backdropFilter: 'blur(16px)',
+            background: 'var(--hero-overlay-side)',
+            backdropFilter: 'blur(12px)',
             display: 'grid',
             placeItems: 'center',
             padding: '2rem',
@@ -275,9 +275,10 @@ export const VaultCertificates = () => {
               position: 'relative',
               maxWidth: '90vw',
               maxHeight: '85vh',
-              borderRadius: '20px',
+              borderRadius: 'var(--radius)',
               overflow: 'hidden',
-              boxShadow: '0 30px 80px rgba(0, 0, 0, 0.8)'
+              border: 'var(--border)',
+              boxShadow: 'var(--shadow-hard)'
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -295,20 +296,23 @@ export const VaultCertificates = () => {
             <button
               type="button"
               onClick={() => setSelectedImg(null)}
+              aria-label="Close certificate preview"
               style={{
                 position: 'absolute',
                 top: '12px',
                 right: '12px',
-                width: '36px',
-                height: '36px',
+                width: '38px',
+                height: '38px',
                 borderRadius: '50%',
-                background: 'rgba(0, 0, 0, 0.65)',
-                color: '#fff',
+                background: 'var(--accent)',
+                color: 'var(--on-accent)',
                 display: 'grid',
                 placeItems: 'center',
                 fontSize: '1.2rem',
+                fontWeight: 800,
                 cursor: 'pointer',
-                border: '1px solid rgba(255, 255, 255, 0.2)'
+                border: 'var(--border-sm)',
+                boxShadow: 'var(--shadow-hard-sm)'
               }}
             >
               &times;

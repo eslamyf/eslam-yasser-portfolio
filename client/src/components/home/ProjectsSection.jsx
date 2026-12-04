@@ -142,7 +142,7 @@ export const ProjectsSection = () => {
           <article
             key={proj._id || i}
             className="proj"
-            style={{ '--accent': proj.accent || '205 100% 62%', '--n': i }}
+            style={{ '--n': i }}
           >
             <div className="proj__spot" aria-hidden="true"></div>
             <div className="proj__info">

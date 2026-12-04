@@ -44,7 +44,7 @@ export const InquiriesTab = ({ inquiries, handleDeleteInquiry }) => {
                       <b style={{ fontSize: '1.15rem', color: 'var(--ink)' }}>{inq.name}</b>
                       <a
                         href={`mailto:${inq.email}`}
-                        style={{ color: 'hsl(var(--brand))', fontSize: '0.88rem', textDecoration: 'none', direction: 'ltr', display: 'inline-block' }}
+                        style={{ color: 'var(--primary-strong)', fontSize: '0.88rem', textDecoration: 'none', direction: 'ltr', display: 'inline-block' }}
                       >
                         &lt;{inq.email}&gt;
                       </a>
@@ -76,7 +76,7 @@ export const InquiriesTab = ({ inquiries, handleDeleteInquiry }) => {
                 </div>
 
                 {inq.subject && (
-                  <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#38bdf8', marginBottom: '0.5rem' }}>
+                  <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--teal)', marginBottom: '0.5rem' }}>
                     الموضوع: {inq.subject}
                   </div>
                 )}

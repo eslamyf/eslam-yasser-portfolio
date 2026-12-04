@@ -273,7 +273,7 @@ export const CertificatesTab = ({
                             href={cert.credentialUrl}
                             target="_blank"
                             rel="noreferrer"
-                            style={{ color: 'hsl(var(--brand))', fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', textDecoration: 'none' }}
+                            style={{ color: 'var(--primary-strong)', fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', textDecoration: 'none' }}
                           >
                             <span>رابط التحقق الرسمي من الشهادة</span>
                             <IconArrowUR className="i" style={{ width: '13px', height: '13px' }} />

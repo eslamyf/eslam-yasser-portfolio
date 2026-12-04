@@ -163,23 +163,22 @@ export const CustomCursor = () => {
       ctx.clearRect(0, 0, width, height);
 
       const isDark = themeRef.current === 'dark';
+      const styles = getComputedStyle(document.documentElement);
+      const primaryColor = styles.getPropertyValue('--primary').trim() || '#ff5d7a';
+      const accentColor = styles.getPropertyValue('--accent').trim() || '#ffd45e';
+      const primaryStrong = styles.getPropertyValue('--primary-strong').trim() || '#d6305a';
+      const glowColor = isDark ? accentColor : primaryStrong;
+      const auraColor = glowColor;
+      const coreColor = isDark ? '#fff6ea' : primaryColor;
 
-      // Colors:
-      // Dark Mode: Electric Lightning Yellow (#FFE14D) with white spark core
-      // Light Mode: Vibrant Cobalt Ink (#2438F5) with intense blue core
-      const auraColor = isDark ? 'rgba(255, 225, 77, ' : 'rgba(36, 56, 245, ';
-      const coreColor = isDark ? 'rgba(255, 255, 240, ' : 'rgba(20, 35, 210, ';
-      const glowColor = isDark ? '#FFE14D' : '#2438F5';
-
-      // 1. Draw lightning/ink trail
+      // 1. Draw sunset ink trail
       if (points.length >= 2) {
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
-        // Outer glow
         ctx.shadowColor = glowColor;
-        ctx.shadowBlur = isDark ? 14 : 9;
+        ctx.shadowBlur = isDark ? 12 : 8;
 
         for (let i = 1; i < points.length; i++) {
           const pPrev = points[i - 1];
@@ -198,20 +197,20 @@ export const CustomCursor = () => {
           const baseWidth = (isHover ? 5.8 : 4.2) * Math.pow(t, 1.2) + 0.8;
           const alpha = Math.min(1, Math.pow(t, 1.1) * (isHover ? 0.98 : 0.88));
 
-          // Outer lightning/ink glow
           ctx.beginPath();
           ctx.moveTo(xc1, yc1);
           ctx.quadraticCurveTo(pCurr.x, pCurr.y, xc2, yc2);
           ctx.lineWidth = baseWidth * 1.9;
-          ctx.strokeStyle = auraColor + (alpha * 0.45) + ')';
+          ctx.globalAlpha = alpha * 0.45;
+          ctx.strokeStyle = auraColor;
           ctx.stroke();
 
-          // Inner crisp lightning/ink streak
           ctx.beginPath();
           ctx.moveTo(xc1, yc1);
           ctx.quadraticCurveTo(pCurr.x, pCurr.y, xc2, yc2);
           ctx.lineWidth = baseWidth;
-          ctx.strokeStyle = coreColor + alpha + ')';
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = coreColor;
           ctx.stroke();
         }
 
@@ -222,18 +221,16 @@ export const CustomCursor = () => {
       if (isInside && mouseX > -10 && mouseY > -10) {
         ctx.save();
         ctx.shadowColor = glowColor;
-        ctx.shadowBlur = isDark ? 14 : 8;
+        ctx.shadowBlur = isDark ? 12 : 8;
 
         const tipRadius = isDown ? 2.2 : isHover ? 4.2 : 3.0;
 
-        // Aura dot
-        ctx.fillStyle = isDark ? '#FFE14D' : '#2438F5';
+        ctx.fillStyle = glowColor;
         ctx.beginPath();
         ctx.arc(mouseX, mouseY, tipRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        // White core center for lightning spark
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = '#fff6ea';
         ctx.beginPath();
         ctx.arc(mouseX, mouseY, tipRadius * 0.5, 0, Math.PI * 2);
         ctx.fill();

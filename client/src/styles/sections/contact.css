@@ -1,61 +1,50 @@
-/* ---------- Contact ---------- */
+/* ---------- Contact (Cairo Sunset Poster Style) ---------- */
 .contact {
   overflow: hidden;
   isolation: isolate;
 }
 
 .contact::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 10%;
-  width: 80vmax;
-  height: 50vmax;
-  transform: translateX(-50%);
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(closest-side, hsl(var(--brand) / 0.12), transparent);
+  display: none;
 }
 
 .contact__title {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(3rem, 9.5vw, 8.4rem);
-  line-height: 0.93;
-  letter-spacing: -0.05em;
-  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(3rem, 9vw, 7.6rem);
+  line-height: 0.96;
+  letter-spacing: 5px;
+  color: var(--text);
+  margin-bottom: clamp(2.2rem, 5vw, 4rem);
 }
 
 .contact__title span {
   display: inline-block;
-  background: linear-gradient(100deg, hsl(var(--brand)) 0%, hsl(var(--cyan)) 25%, hsl(var(--violet)) 50%, hsl(var(--cyan)) 75%, hsl(var(--brand)) 100%);
-  background-size: 200% 100%;
+  background: var(--gradient-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmer 7s linear infinite;
-  will-change: background-position;
-}
-
-:root[data-theme="light"] .contact__title span {
-  background: linear-gradient(100deg, #2438F5 0%, #D97706 25%, #7C3AED 50%, #D97706 75%, #2438F5 100%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 7s linear infinite;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(5px 5px 0 var(--ink));
 }
 
 .contact__grid {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(2rem, 5vw, 5rem);
+  gap: clamp(2rem, 5vw, 4.5rem);
   align-items: start;
 }
 
 .form {
   display: grid;
-  gap: 1.8rem;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 2.2rem);
+  border-radius: var(--radius);
+  border: var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-hard);
 }
 
 .field {
@@ -66,33 +55,35 @@
 .field input,
 .field textarea {
   width: 100%;
-  padding: 0.7rem 0;
+  padding: 0.7rem 0.2rem;
   font: inherit;
-  font-size: 1.15rem;
-  color: var(--ink);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--text);
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--border-sm);
   outline: none;
   resize: vertical;
 }
 
 .field label {
   position: absolute;
-  left: 0;
+  left: 0.2rem;
   top: 1.8rem;
-  color: var(--mut);
+  color: var(--text-muted);
+  font-weight: 700;
   pointer-events: none;
   transform-origin: 0 0;
-  transition: transform 0.4s var(--ease), color 0.3s;
+  transition: transform 0.3s var(--ease), color 0.25s;
 }
 
-.field input:focus+label,
-.field input:not(:placeholder-shown)+label,
-.field textarea:focus+label,
-.field textarea:not(:placeholder-shown)+label {
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label,
+.field textarea:focus + label,
+.field textarea:not(:placeholder-shown) + label {
   transform: translateY(-1.6rem) scale(0.78);
-  color: hsl(var(--brand));
+  color: var(--primary-text);
 }
 
 .field__line {
@@ -100,25 +91,25 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 2px;
+  height: 3px;
   transform: scaleX(0);
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, hsl(var(--brand)), hsl(var(--violet)));
-  transition: transform 0.6s var(--ease);
+  background: var(--primary);
+  transition: transform 0.45s var(--ease);
 }
 
-.field input:focus~.field__line,
-.field textarea:focus~.field__line {
+.field input:focus ~ .field__line,
+.field textarea:focus ~ .field__line {
   transform: scaleX(1);
 }
 
 .field.is-error input,
 .field.is-error textarea {
-  border-color: #ff6b6b;
+  border-color: var(--danger);
 }
 
 .field.is-error label {
-  color: #ff6b6b;
+  color: var(--danger-text);
 }
 
 .form .btn {
@@ -128,20 +119,21 @@
 .form__status {
   min-height: 1.5rem;
   font-size: 0.92rem;
-  color: var(--mut);
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .form__status.is-ok {
-  color: var(--ok);
+  color: var(--green);
 }
 
 .form__status.is-err {
-  color: #ff8a8a;
+  color: var(--danger-text);
 }
 
 .channels {
   display: grid;
-  gap: 0.8rem;
+  gap: 0.9rem;
 }
 
 .channel {
@@ -150,38 +142,30 @@
   align-items: center;
   gap: 1.1rem;
   width: 100%;
-  padding: 1.15rem 1.3rem;
-  border-radius: 22px;
-  border: 1px solid var(--line);
+  padding: 1.1rem 1.3rem;
+  border-radius: var(--radius);
+  border: var(--border);
   background: var(--surface);
+  box-shadow: var(--shadow-hard-sm);
   text-align: left;
   overflow: hidden;
-  transition: border-color 0.3s, transform 0.5s var(--ease);
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), background-color 0.2s;
 }
 
 .channel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s;
-  background: radial-gradient(320px circle at var(--mx) var(--my), hsl(var(--brand) / 0.16), transparent 60%);
+  display: none;
 }
 
 .channel:hover {
-  border-color: hsl(var(--brand) / 0.45);
-  transform: translateX(6px);
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hard);
+  background: var(--surface-2);
 }
 
-.channel:hover::before {
-  opacity: 1;
-}
-
-.channel>.i {
+.channel > .i {
   width: 1.5rem;
   height: 1.5rem;
-  color: hsl(var(--brand));
+  color: var(--primary-text);
 }
 
 .channel div {
@@ -191,13 +175,15 @@
 
 .channel small {
   display: block;
-  color: var(--mut);
+  color: var(--text-muted);
+  font-weight: 700;
   font-size: 0.78rem;
 }
 
 .channel b {
   display: block;
-  font-weight: 600;
+  font-weight: 800;
+  color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -209,13 +195,13 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1px solid var(--line);
-  transition: background 0.3s, color 0.3s;
+  border: var(--border-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .channel:hover .channel__act {
-  background: hsl(var(--brand));
-  color: var(--on-brand);
-  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
 }
-

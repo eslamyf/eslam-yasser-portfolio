@@ -1,120 +1,103 @@
 /* =========================================================
-   Eslam Yasser â€” Portfolio
-   Dark editorial Â· electric blue Â· motion with purpose
+   Eslam Yasser — Portfolio
+   Cairo Sunset Illustrated Poster Theme
+   Single Source of Truth for Design Tokens
    ========================================================= */
 
-/* ---------- Tokens (Cobalt Pop - Dark Mode Default) ---------- */
-:root {
-  --bg: #0A0E2E;
-  --bg-2: #0E143C;
-  --surface: rgba(18, 23, 66, 0.65);
-  --surface-2: rgba(24, 32, 87, 0.85);
-  --line: rgba(246, 244, 239, 0.14);
-  --ink: #F6F4EF;
-  --mut: #A5A8C4;
-  --dim: #8E93B5;
+:root {                          /* LIGHT theme */
+  --ink:            #2a1638;   /* outlines, headings, body text, hard shadows */
+  --bg:             #fff6ea;   /* page background (warm cream) */
+  --surface:        #ffffff;   /* cards, navbar pill */
+  --surface-2:      #ffe9d6;   /* alt sections, peach */
+  --text:           #2a1638;
+  --text-muted:     #5b4a6b;
+  --primary:        #ff5d7a;   /* sunset pink – accents, active nav, decorative */
+  --primary-strong: #d6305a;   /* buttons with WHITE text (contrast 4.7:1) */
+  --primary-text:   #b8264b;   /* pink used as TEXT/links on light bg */
+  --accent:         #ffd45e;   /* sun yellow – "Hire me", highlights, ticker strip */
+  --accent-2:       #ff8a5b;   /* sunset orange */
+  --teal:           #2ba6b4;   /* Nile teal – decorative, tags, icons */
+  --teal-text:      #146b7a;   /* teal used as TEXT on light bg */
+  --sky:            #5fcfd0;
+  --green:          #2f9e5f;   /* palm green – success states */
+  --purple:         #a874a8;   /* mosque purple – secondary tags */
+  --sand:           #ffc98a;
+  --gradient-title: linear-gradient(180deg, #fff3b0 0%, #ffd45e 38%, #ff8a5b 70%, #ff4f86 100%);
+  --gradient-sky:   linear-gradient(180deg, #1fa9c4 0%, #5fcfd0 30%, #ffd2a8 55%, #ff9e7d 70%, #ff7a7a 85%);
+  --shadow-hard:    5px 5px 0 var(--ink);
+  --shadow-hard-lg: 7px 7px 0 var(--ink);
+  --shadow-hard-sm: 3px 3px 0 var(--ink);
+  --shadow-color:   var(--ink);
+  --border:         3px solid var(--ink);
+  --border-sm:      2px solid var(--ink);
+  --radius:         16px;
+  --radius-pill:    999px;
 
-  --brand: 234 93% 55%;
-  --brand-hex: #2438F5;
-  --brand-text: #8EA0FF;
-  --accent: 49 100% 65%;
-  --accent-hex: #FFE14D;
-  --accent-ink: #0B1030;
-  --link: #8EA0FF;
-  --violet: 234 85% 65%;
-  --cyan: 49 100% 65%;
+  /* Hero & Overlay tokens */
+  --hero-overlay-side:   rgba(32, 14, 52, 0.8);
+  --hero-overlay-bottom: rgba(32, 14, 52, 0.55);
+  --hero-text:           #ffffff;
+  --hero-stroke:         #ffffff;
+  --hero-text-shadow:    3px 3px 0 var(--ink);
+  --on-primary:          #ffffff;
+  --on-accent:           #2a1638;
+  --on-tag:              #2a1638;
 
-  --ov: 10 14 46;
-  --ov2: 18 23 66;
-  --strong: #F6F4EF;
-  --on-brand: #FFFFFF;
-  --ok: #FFE14D;
-  --band-bg: #FFE14D;
-  --band-logo-color: #0B1030;
-  --band-ink: #0B1030;
-  --scrollbar-thumb: rgba(246, 244, 239, 0.30);
-  --scrollbar-hover: #FFE14D;
-  --name-fill: #F6F4EF;
-  --name-stroke: #FFE14D;
-  color-scheme: dark;
+  /* Semantic aliases (keep existing layout rules clean without hardcoded colors) */
+  --mut:            var(--text-muted);
+  --dim:            var(--text-muted);
+  --strong:         var(--text);
+  --line:           var(--ink);
+  --brand-hex:      var(--primary-strong);
+  --brand-text:     var(--primary-text);
+  --accent-hex:     var(--accent);
+  --accent-ink:     #2a1638;
+  --link:           var(--primary-text);
+  --ok:             var(--green);
+  --danger:         var(--primary-strong);
+  --danger-text:    var(--primary-text);
+  --band-bg:        var(--accent);
+  --band-ink:       #2a1638;
+  --band-logo-color:#2a1638;
+  --scrollbar-thumb: var(--primary);
+  --scrollbar-hover: var(--primary-strong);
 
-  --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
-  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-
-  --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
-  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
-  --radius: 28px;
-  --wrap: 1200px;
-  --gutter: clamp(20px, 5vw, 48px);
-}
-
-/* ---------- Light theme (Cobalt Pop) ---------- */
-:root[data-theme="light"] {
-  --bg: #F6F4EF;
-  --bg-2: #ECE8E0;
-  --surface: rgba(255, 255, 255, 0.70);
-  --surface-2: rgba(255, 255, 255, 0.95);
-  --line: rgba(11, 16, 48, 0.14);
-  --ink: #0B1030;
-  --mut: #4A4E69;
-  --dim: #555A75;
-  --brand: 234 93% 55%;
-  --brand-hex: #2438F5;
-  --brand-text: #1B2EC9;
-  --accent: 49 100% 65%;
-  --accent-hex: #FFE14D;
-  --accent-ink: #0B1030;
-  --link: #2438F5;
-  --violet: 265 85% 56%;
-  --cyan: 38 95% 44%;
-  --ov: 246 244 239;
-  --ov2: 236 232 224;
-  --strong: #0B1030;
-  --on-brand: #FFFFFF;
-  --ok: #2438F5;
-  --band-bg: #2438F5;
-  --band-logo-color: #F6F4EF;
-  --band-ink: #F6F4EF;
-  --scrollbar-thumb: rgba(11, 16, 48, 0.30);
-  --scrollbar-hover: #2438F5;
-  --name-fill: #2438F5;
-  --name-stroke: #0B1030;
   color-scheme: light;
+
+  --font-display: "Anton", "Lalezar", Impact, "Arial Narrow", sans-serif;
+  --font-body:    "Inter", "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+
+  --ease:    cubic-bezier(0.22, 0.8, 0.2, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --wrap:    1200px;
+  --gutter:  clamp(20px, 5vw, 48px);
 }
 
-/* dark "device" mockups keep their own dark tokens in light mode */
-.mock {
-  --ink: #F6F4EF;
-  --mut: #A5A8C4;
-  --line: rgba(246, 244, 239, 0.16);
-  --strong: #F6F4EF;
-  --ok: #FFE14D;
+[data-theme="dark"] {            /* DARK theme = Cairo night */
+  --bg:             #1a0f26;
+  --surface:        #2a1838;
+  --surface-2:      #33204a;
+  --text:           #fff6ea;
+  --text-muted:     #c9b8d6;
+  --primary-text:   #ff7a93;
+  --teal-text:      #4fd1d9;
+  --ink:            #0d0714;   /* shadows/borders stay dark */
+  --border:         3px solid #fff6ea33;
+  --border-sm:      2px solid #fff6ea33;
+  --shadow-hard:    5px 5px 0 #000000aa;
+  --shadow-hard-lg: 7px 7px 0 #000000aa;
+  --shadow-hard-sm: 3px 3px 0 #000000aa;
+  --shadow-color:   #000000aa;
+  --line:           #fff6ea33;
+  --danger-text:    #ff7a93;
+  --scrollbar-thumb: var(--primary);
+  --scrollbar-hover: var(--accent);
+
+  color-scheme: dark;
 }
 
-:root[data-theme="light"] .stage__halo {
-  mix-blend-mode: normal;
-  background: radial-gradient(circle at 50% 38%, hsl(var(--brand) / 0.22), hsl(var(--violet) / 0.1) 52%, transparent 70%);
-}
-
-:root[data-theme="light"] .stage__floor {
-  background: radial-gradient(closest-side, hsl(var(--brand) / 0.25), hsl(var(--cyan) / 0.12) 55%, transparent 76%);
-}
-
-:root[data-theme="light"] .grain {
-  opacity: 0.035;
-}
-
-:root[data-theme="light"] .logo--inv img {
-  filter: invert(1);
-}
-
-:root[data-theme="light"] .float__card,
-:root[data-theme="light"] .hero__copy {
-  box-shadow: 0 24px 60px -28px rgba(11, 16, 48, 0.15);
-}
-
-/* Circular View Transition for Theme Switch (800ms diagonal circular reveal) */
+/* Circular View Transition for Theme Switch */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -130,6 +113,11 @@
 }
 
 body {
-  transition: background-color 0.4s, color 0.4s;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}

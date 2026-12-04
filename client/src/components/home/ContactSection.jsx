@@ -137,7 +137,7 @@ export const ContactSection = () => {
                 className="form__status"
                 style={{
                   display: 'block',
-                  color: status.state === 'error' ? '#ff5252' : status.state === 'success' ? 'var(--ok)' : 'var(--mut)',
+                  color: status.state === 'error' ? 'var(--danger-text)' : status.state === 'success' ? 'var(--green)' : 'var(--text-muted)',
                   marginTop: '1rem',
                   fontSize: '0.95rem'
                 }}

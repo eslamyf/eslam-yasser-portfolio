@@ -256,7 +256,7 @@ export const HeroWorkstation = () => {
   }, []);
 
   const firstLetters = 'Eslam'.split('');
-  const lastLetters = 'Yasser'.split('');
+  const lastLetters = 'Yaser'.split('');
 
   return (
     <section className="hero-ref" id="home" ref={heroRef} aria-label="Introduction">

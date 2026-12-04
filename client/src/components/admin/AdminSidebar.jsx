@@ -22,7 +22,7 @@ export const AdminSidebar = ({ navItems, activeTab, setActiveTab }) => {
                       width: '24px',
                       display: 'inline-grid',
                       placeItems: 'center',
-                      color: isActive ? 'hsl(var(--brand))' : 'var(--mut)'
+                      color: isActive ? 'var(--primary-strong)' : 'var(--mut)'
                     }}
                   ></i>
                 ) : Icon ? (

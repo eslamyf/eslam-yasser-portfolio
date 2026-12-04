@@ -309,7 +309,7 @@ export const ProjectsTab = ({
 
                       {/* Gallery count if available */}
                       {gallery.length > 0 && (
-                        <div style={{ marginTop: '0.5rem', fontSize: '0.82rem', color: 'hsl(var(--brand))' }}>
+                        <div style={{ marginTop: '0.5rem', fontSize: '0.82rem', color: 'var(--primary-strong)' }}>
                           🖼️ معرض صور المشروع: {gallery.length} صورة مرفوعة
                         </div>
                       )}
@@ -321,7 +321,7 @@ export const ProjectsTab = ({
                             href={proj.githubUrl || proj.github}
                             target="_blank"
                             rel="noreferrer"
-                            style={{ color: 'hsl(var(--brand))', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', textDecoration: 'none' }}
+                            style={{ color: 'var(--primary-strong)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', textDecoration: 'none' }}
                           >
                             <span>مستودع GitHub</span>
                             <IconArrowUR className="i" style={{ width: '13px', height: '13px' }} />

@@ -46,7 +46,7 @@ export const AdminLoginPage = () => {
       alignItems: 'center',
       justifyContent: 'center',
       padding: '2rem',
-      background: 'radial-gradient(circle at 50% 30%, hsl(var(--brand) / 0.15), transparent 70%), var(--bg)',
+      background: 'radial-gradient(circle at 50% 30%, var(--surface-2), transparent 70%), var(--bg)',
       position: 'relative',
       boxSizing: 'border-box'
     }}>

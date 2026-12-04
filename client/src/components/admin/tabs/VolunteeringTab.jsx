@@ -184,7 +184,7 @@ export const VolunteeringTab = ({
                         </h4>
                       </div>
 
-                      <div style={{ color: 'hsl(var(--brand))', fontSize: '0.9rem', fontWeight: 600, marginBottom: '0.5rem' }}>
+                      <div style={{ color: 'var(--primary-strong)', fontSize: '0.9rem', fontWeight: 600, marginBottom: '0.5rem' }}>
                         🏛️ {orgName}
                       </div>
 

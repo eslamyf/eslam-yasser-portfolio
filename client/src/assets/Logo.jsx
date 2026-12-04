@@ -13,115 +13,71 @@ export const Logo = ({ size = 36, className = '', showText = false, animated = t
         style={{ flexShrink: 0, overflow: 'visible' }}
       >
         <defs>
-          {/* Deep Navy Glass Background */}
-          <radialGradient id="ey-bg-grad" cx="50%" cy="25%" r="85%">
-            <stop offset="0%" stopColor="#121742" />
-            <stop offset="60%" stopColor="#0A0E2E" />
-            <stop offset="100%" stopColor="#070A20" />
-          </radialGradient>
-
-          {/* Cobalt Primary Brand Gradient */}
           <linearGradient id="ey-primary-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4D5FFF" />
-            <stop offset="50%" stopColor="#2438F5" />
-            <stop offset="100%" stopColor="#1B2BD0" />
+            <stop offset="0%" stopColor="var(--primary)" />
+            <stop offset="100%" stopColor="var(--primary-strong)" />
           </linearGradient>
 
-          {/* Sun Yellow Secondary Gradient */}
           <linearGradient id="ey-secondary-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFF285" />
-            <stop offset="50%" stopColor="#FFE14D" />
-            <stop offset="100%" stopColor="#E6C429" />
+            <stop offset="0%" stopColor="var(--accent)" />
+            <stop offset="100%" stopColor="var(--accent-2)" />
           </linearGradient>
-
-          {/* Border Gradient (Cobalt -> Yellow -> Navy) */}
-          <linearGradient id="ey-border-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#2438F5" stopOpacity="0.85" />
-            <stop offset="50%" stopColor="#FFE14D" stopOpacity="0.5" />
-            <stop offset="100%" stopColor="#0A0E2E" stopOpacity="0.8" />
-          </linearGradient>
-
-          {/* Precision Neon Glow Filter */}
-          <filter id="ey-neon-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="3" result="blur1" />
-            <feGaussianBlur stdDeviation="6" result="blur2" />
-            <feMerge>
-              <feMergeNode in="blur2" />
-              <feMergeNode in="blur1" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-
-          {/* Drop Shadow */}
-          <filter id="ey-drop-shadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#2438F5" floodOpacity="0.30" />
-          </filter>
         </defs>
 
-        {/* Squircle Badge Container */}
+        {/* Poster Squircle Badge Container */}
         <rect
-          x="4"
-          y="4"
-          width="92"
-          height="92"
-          rx="24"
-          fill="url(#ey-bg-grad)"
-          stroke="url(#ey-border-grad)"
-          strokeWidth="1.8"
-          filter="url(#ey-drop-shadow)"
+          x="6"
+          y="6"
+          width="88"
+          height="88"
+          rx="22"
+          fill="var(--ink)"
+          stroke="var(--ink)"
+          strokeWidth="4"
         />
 
-        {/* Ambient Core Lighting */}
-        <circle cx="50" cy="50" r="30" fill="#2438F5" opacity="0.16" filter="url(#ey-neon-glow)" />
+        {/* Letter 'E' Path (Sunset Pink) */}
+        <path
+          d="M 46 28 H 27 C 23.5 28 21 30.5 21 34 V 66 C 21 69.5 23.5 72 27 72 H 46"
+          stroke="url(#ey-primary-grad)"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <path
+          d="M 23 50 H 41"
+          stroke="url(#ey-primary-grad)"
+          strokeWidth="8"
+          strokeLinecap="round"
+          fill="none"
+        />
 
-        {/* Monogram Graphic Layer */}
-        <g filter="url(#ey-neon-glow)">
-          {/* Letter 'E' Path (Geometric Rounded) */}
-          <path
-            d="M 46 28 H 27 C 23.5 28 21 30.5 21 34 V 66 C 21 69.5 23.5 72 27 72 H 46"
-            stroke="url(#ey-primary-grad)"
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-          {/* 'E' Middle Bar */}
-          <path
-            d="M 23 50 H 41"
-            stroke="url(#ey-primary-grad)"
-            strokeWidth="7"
-            strokeLinecap="round"
-            fill="none"
-          />
+        {/* Letter 'Y' (Sun Yellow) */}
+        <path
+          d="M 54 28 L 66 48 L 78 28"
+          stroke="url(#ey-secondary-grad)"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <path
+          d="M 66 48 V 72"
+          stroke="url(#ey-secondary-grad)"
+          strokeWidth="8"
+          strokeLinecap="round"
+          fill="none"
+        />
 
-          {/* Letter 'Y' Upper Branch */}
-          <path
-            d="M 54 28 L 66 48 L 78 28"
-            stroke="url(#ey-secondary-grad)"
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-          {/* Letter 'Y' Stem */}
-          <path
-            d="M 66 48 V 72"
-            stroke="url(#ey-secondary-grad)"
-            strokeWidth="7"
-            strokeLinecap="round"
-            fill="none"
-          />
+        {/* Terminal Accent Dot */}
+        <circle cx="78" cy="72" r="4" fill="var(--accent)" />
 
-          {/* Terminal Accent Dot */}
-          <circle cx="78" cy="72" r="3.5" fill="#FFE14D" />
-
-          {/* Subtle Star at Top Right */}
-          <path
-            d="M 83 18 L 84.5 22.5 L 89 24 L 84.5 25.5 L 83 30 L 81.5 25.5 L 77 24 L 81.5 22.5 Z"
-            fill="#FFE14D"
-            opacity="0.95"
-          />
-        </g>
+        {/* Subtle Star at Top Right */}
+        <path
+          d="M 83 18 L 84.5 22.5 L 89 24 L 84.5 25.5 L 83 30 L 81.5 25.5 L 77 24 L 81.5 22.5 Z"
+          fill="var(--accent)"
+        />
       </svg>
 
       {showText && (
@@ -130,19 +86,17 @@ export const Logo = ({ size = 36, className = '', showText = false, animated = t
             fontSize: `${Math.round(size * 0.44)}px`,
             fontWeight: 800,
             letterSpacing: '-0.02em',
-            background: 'linear-gradient(135deg, #F6F4EF 40%, #FFE14D 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            fontFamily: 'inherit'
+            color: 'var(--text)',
+            fontFamily: 'var(--font-body)'
           }}>
-            Eslam Yasser
+            Eslam Yaser
           </span>
           <span style={{
             fontSize: `${Math.round(size * 0.22)}px`,
-            fontWeight: 600,
+            fontWeight: 700,
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
-            color: 'var(--mut, #A5A8C4)',
+            color: 'var(--text-muted)',
             marginTop: '2px'
           }}>
             Full-Stack Dev

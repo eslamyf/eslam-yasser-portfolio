@@ -7,9 +7,11 @@ export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
     try {
       const saved = localStorage.getItem('theme');
-      return saved === 'light' ? 'light' : 'dark';
+      if (saved === 'light' || saved === 'dark') return saved;
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return prefersDark ? 'dark' : 'light';
     } catch (e) {
-      return 'dark';
+      return 'light';
     }
   });
 
@@ -21,7 +23,7 @@ export const ThemeProvider = ({ children }) => {
 
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#F6F4EF' : '#0A0E2E');
+      meta.setAttribute('content', theme === 'dark' ? '#1a0f26' : '#fff6ea');
     }
   }, [theme]);
 
@@ -89,7 +91,7 @@ export const ThemeProvider = ({ children }) => {
       inset: 0;
       pointer-events: none;
       z-index: 999999;
-      background: ${nextTheme === 'light' ? '#F6F4EF' : '#0A0E2E'};
+      background: ${nextTheme === 'dark' ? '#1a0f26' : '#fff6ea'};
       clip-path: circle(0px at ${x}px ${y}px);
       transition: clip-path 0.8s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s ease 0.75s;
     `;
