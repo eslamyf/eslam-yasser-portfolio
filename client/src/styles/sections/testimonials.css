@@ -1,153 +1,695 @@
-/* ---------- Testimonials (Cairo Sunset Poster Style) ---------- */
-.voices {
-  margin-top: clamp(2rem, 3.5vw, 3rem);
-}
-
-.quote {
+/* ---------- 07 Kind Words · Animated Draggable Stack & Poster Marquee (Cairo Sunset) ---------- */
+.say {
   position: relative;
-  padding: clamp(1.8rem, 4.5vw, 3.6rem);
-  border-radius: var(--radius);
-  border: var(--border);
-  box-shadow: var(--shadow-hard);
+  padding: clamp(3.5rem, 8vh, 6rem) 0 clamp(2.5rem, 5vh, 4rem);
   overflow: hidden;
-  background: var(--surface);
+  isolation: isolate;
 }
 
-.quote__mark {
-  position: absolute;
-  right: 2rem;
-  top: 1.5rem;
-  font-size: clamp(64px, 11vw, 130px);
-  line-height: 1;
-  color: var(--accent);
-  -webkit-text-stroke: 2px var(--ink);
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-.quote__stage {
+.say-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
   position: relative;
-  display: grid;
+  z-index: 2;
 }
 
-.q {
-  grid-area: 1 / 1;
-  opacity: 0;
-  transform: translateY(20px);
+/* Mouse-parallax floating geometric shapes */
+.say-fl {
+  position: absolute;
   pointer-events: none;
-  transition: opacity 0.5s var(--ease), transform 0.6s var(--ease);
+  transition: transform 0.25s ease-out;
+  z-index: 1;
 }
 
-.q.is-active {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
+.say-fl--a {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--ink);
+  top: 10%;
+  right: 8%;
 }
 
-.q.is-leaving {
-  transform: translateY(-20px);
+.say-fl--b {
+  width: 0;
+  height: 0;
+  border: 32px solid transparent;
+  border-bottom: 54px solid var(--primary-strong);
+  top: 52%;
+  left: 2%;
 }
 
-.q blockquote {
-  max-width: 30ch;
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: clamp(1.3rem, 2.8vw, 2.2rem);
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  color: var(--text);
+.say-fl--c {
+  font-size: 48px;
+  line-height: 1;
+  color: var(--teal);
+  filter: drop-shadow(3px 3px 0 var(--ink));
+  top: 66%;
+  right: 4%;
 }
 
-@media (min-width: 900px) {
-  .q blockquote {
-    max-width: 34ch;
+.say-fl--d {
+  width: 60px;
+  height: 60px;
+  border: 3px dashed var(--line);
+  border-radius: 14px;
+  top: 7%;
+  left: 44%;
+  opacity: 0.45;
+  animation: saySpin 14s linear infinite;
+}
+
+@keyframes saySpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-.q figcaption {
+/* Word-by-word rising heading */
+.say-head {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 2rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 20px;
+  margin-bottom: clamp(2rem, 5vh, 3.6rem);
+  position: relative;
 }
 
-.av {
+.say-head small {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--primary-text);
+  padding-bottom: 10px;
+  white-space: nowrap;
+}
+
+.say-head h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 7.2vw, 102px);
+  line-height: 0.95;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.24em;
+}
+
+.say-head h2 span {
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.02;
+}
+
+.say-head h2 span i {
+  display: inline-block;
+  font-style: normal;
+  transform: translateY(112%) rotate(8deg);
+  transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+.say-head.is-in h2 span i {
+  transform: none;
+}
+
+/* Stage: Left info column + Right draggable stack */
+.say-stage {
   display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
+  grid-template-columns: minmax(220px, 0.9fr) 1.9fr;
+  gap: clamp(1.8rem, 4.5vw, 4rem);
+  align-items: center;
+  position: relative;
+}
+
+.say-num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(82px, 12vw, 178px);
+  line-height: 0.88;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--text);
+  overflow: hidden;
+  display: flex;
+}
+
+.say-num__cur {
+  display: inline-block;
+}
+
+.say-num__cur.is-roll {
+  animation: sayRoll 0.48s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes sayRoll {
+  from {
+    transform: translateY(90%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.say-num small {
+  font-size: 0.24em;
+  -webkit-text-stroke: 0;
+  color: var(--text-muted);
+  align-self: flex-end;
+  margin: 0 0 0.75em 8px;
+}
+
+.say-who {
+  margin: 14px 0 22px;
+  min-height: 52px;
+}
+
+.say-who b {
+  display: block;
   font-family: var(--font-body);
   font-weight: 800;
-  font-size: 1.15rem;
-  color: var(--on-primary);
-  background: var(--primary-strong);
-  border: var(--border-sm);
-  box-shadow: var(--shadow-hard-sm);
-}
-
-.q figcaption b {
-  display: block;
-  font-weight: 800;
+  font-size: 21px;
   color: var(--text);
 }
 
-.q figcaption small {
-  color: var(--text-muted);
-  font-weight: 600;
-  font-size: 0.86rem;
-}
-
-.quote__nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-top: 2.2rem;
-}
-
-.bars {
-  display: flex;
-  gap: 8px;
-  flex: 1;
-  max-width: 340px;
-}
-
-.bars button {
-  flex: 1;
-  height: 18px;
-  display: flex;
-  align-items: center;
-}
-
-.bars i {
+.say-who em {
   display: block;
-  width: 100%;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  border: 1px solid var(--ink);
-  position: relative;
-  overflow: hidden;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-style: normal;
+  color: var(--text-muted);
 }
 
-.bars i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 50%;
-  transform: scaleX(0);
+.say-ctl {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.say-ctl button {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 4px 4px 0 var(--shadow-color);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.say-ctl button:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--shadow-color);
+}
+
+.say-ctl button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--shadow-color);
+}
+
+.say-ctl button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.say-bar {
+  height: 10px;
+  border: var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  overflow: hidden;
+  margin-top: 20px;
+  max-width: 240px;
+}
+
+.say-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
   background: var(--primary-strong);
 }
 
-.bars button.is-done i::after {
-  transform: scaleX(1);
+.say-bar i.is-go {
+  animation: sayBarFill 8s linear forwards;
 }
 
-.bars button.is-active i::after {
-  animation: barFill var(--dur, 7s) linear forwards;
-}
-
-.quote.is-paused .bars button.is-active i::after {
+.say-stage:hover .say-bar i,
+.say-stage.is-drag .say-bar i {
   animation-play-state: paused;
+}
+
+@keyframes sayBarFill {
+  to {
+    width: 100%;
+  }
+}
+
+.say-hint {
+  font-family: var(--font-ar);
+  font-size: 15px;
+  color: var(--text-muted);
+  margin-top: 14px;
+  letter-spacing: 0;
+}
+
+/* Draggable Stacked Card Deck */
+.say-stack {
+  position: relative;
+  height: min(60vh, 450px);
+  min-height: 370px;
+}
+
+.say-card {
+  position: absolute;
+  inset: 0 6% 0 0;
+  background: var(--surface);
+  color: var(--text);
+  border: var(--border);
+  border-radius: 26px;
+  box-shadow: 8px 8px 0 var(--shadow-color);
+  padding: clamp(22px, 3vw, 38px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform 0.52s cubic-bezier(0.2, 0.9, 0.3, 1.25), opacity 0.38s ease, background-color 0.3s ease;
+}
+
+.say-card[data-p="0"] {
+  transform: none;
+}
+
+.say-card[data-p="1"] {
+  transform: translate(3.8%, 5.5%) rotate(2.4deg) scale(0.97);
+  background: #fff0c4;
+}
+
+.say-card[data-p="2"] {
+  transform: translate(7.5%, 11%) rotate(-2deg) scale(0.94);
+  background: #ffd9e0;
+}
+
+[data-theme="dark"] .say-card[data-p="1"] {
+  background: #35234d;
+}
+
+[data-theme="dark"] .say-card[data-p="2"] {
+  background: #432446;
+}
+
+.say-card:not([data-p="0"]):not([data-p="1"]):not([data-p="2"]) {
+  transform: translate(10%, 15%) scale(0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.say-card.is-top:active {
+  cursor: grabbing;
+}
+
+/* Giant wobbling golden quote mark */
+.say-qm {
+  position: absolute;
+  right: 26px;
+  top: 18px;
+  font-size: clamp(68px, 8vw, 118px);
+  line-height: 1;
+  color: var(--accent);
+  -webkit-text-stroke: 2.5px var(--ink);
+  opacity: 0.72;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+
+.say-card.is-top .say-qm {
+  animation: sayWobble 3s ease-in-out infinite;
+}
+
+@keyframes sayWobble {
+  50% {
+    transform: rotate(-8deg) scale(1.06);
+  }
+}
+
+/* 5 popping golden Font Awesome stars */
+.say-stars {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+  color: var(--accent);
+  filter: drop-shadow(1.5px 1.5px 0 #2a1638);
+}
+
+.say-card.is-top .say-stars i {
+  animation: sayStarPop 0.45s cubic-bezier(0.2, 0.9, 0.3, 2) both;
+  animation-delay: calc(var(--i) * 85ms + 320ms);
+}
+
+@keyframes sayStarPop {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+
+/* Word-by-word rising quote */
+.say-txt {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-body);
+  font-size: clamp(18px, 2.2vw, 27px);
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  max-width: 92%;
+  color: var(--text);
+}
+
+.say-word {
+  display: inline-block;
+  margin-right: 0.28em;
+}
+
+.say-card.is-top .say-word {
+  animation: sayWordRise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: calc(var(--i) * 28ms + 140ms);
+}
+
+@keyframes sayWordRise {
+  from {
+    opacity: 0;
+    transform: translateY(20px) rotate(3.5deg);
+  }
+}
+
+/* Author footer + pulsing avatar + pill tag */
+.say-by {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.say-av {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--primary-strong);
+  color: #ffffff;
+  border: 3px solid #2a1638;
+  box-shadow: 3px 3px 0 #2a1638;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 20px;
+  position: relative;
+  flex: none;
+}
+
+.say-card.is-top .say-av::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 3px solid var(--primary-strong);
+  animation: sayRing 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sayRing {
+  from {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.say-by__meta {
+  min-width: 0;
+}
+
+.say-by b {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.say-by em {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.say-tag {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  border: 2px solid #2a1638;
+  border-radius: 99px;
+  padding: 4px 12px;
+  background: var(--accent);
+  color: #2a1638;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #2a1638;
+}
+
+/* Tilted Full-Bleed Poster Marquee */
+.say-mq {
+  margin: clamp(3.5rem, 8vh, 5.5rem) -4vw 0;
+  transform: rotate(-2deg);
+  background: #2a1638;
+  color: var(--accent);
+  padding: 14px 0;
+  overflow: hidden;
+  border-block: 3px solid #2a1638;
+  box-shadow: 0 8px 0 var(--primary-strong);
+}
+
+[data-theme="dark"] .say-mq {
+  background: #0d0714;
+  border-color: rgba(255, 246, 234, 0.2);
+}
+
+.say-mq__track {
+  display: flex;
+  width: max-content;
+  animation: sayMarquee 26s linear infinite;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.say-mq:hover .say-mq__track {
+  animation-play-state: paused;
+}
+
+.say-mq__track span {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 22px;
+  white-space: nowrap;
+}
+
+.say-mq__track span i {
+  font-size: 0.55em;
+  color: var(--primary);
+}
+
+.say-mq__track span:nth-child(3n) {
+  color: #ffffff;
+}
+
+@keyframes sayMarquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Mobile & Tablet Responsive (<= 820px) ---------- */
+@media (max-width: 820px) {
+  .say {
+    padding: 2.5rem 0 2.5rem;
+  }
+
+  .say-fl {
+    display: none;
+  }
+
+  .say-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+
+  .say-head small {
+    padding-bottom: 0;
+  }
+
+  .say-stage {
+    grid-template-columns: 1fr;
+    gap: 2.4rem;
+  }
+
+  .say-stack {
+    order: 1;
+    height: auto;
+    min-height: 360px;
+  }
+
+  .say-card {
+    inset: 0 5% 0 0;
+    padding: 20px;
+    border-radius: 22px;
+    box-shadow: 6px 6px 0 var(--shadow-color);
+  }
+
+  .say-card[data-p="1"] {
+    transform: translate(3%, 4.5%) rotate(2deg) scale(0.97);
+  }
+
+  .say-card[data-p="2"] {
+    transform: translate(6%, 9%) rotate(-1.8deg) scale(0.94);
+  }
+
+  .say-qm {
+    font-size: 62px;
+    right: 16px;
+    top: 12px;
+  }
+
+  .say-stars {
+    font-size: 16px;
+  }
+
+  .say-txt {
+    font-size: clamp(16.5px, 4.4vw, 20px);
+    max-width: 100%;
+    line-height: 1.38;
+  }
+
+  .say-by {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .say-av {
+    width: 46px;
+    height: 46px;
+    font-size: 16px;
+  }
+
+  .say-by b {
+    font-size: 15.5px;
+  }
+
+  .say-by em {
+    font-size: 11px;
+  }
+
+  .say-tag {
+    margin-left: 0;
+    font-size: 10.5px;
+    padding: 3px 10px;
+  }
+
+  .say-side {
+    order: 2;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 8px 16px;
+  }
+
+  .say-num {
+    font-size: 64px;
+    grid-row: 1 / 3;
+  }
+
+  .say-who {
+    margin: 0;
+    min-height: auto;
+  }
+
+  .say-who b {
+    font-size: 17px;
+  }
+
+  .say-ctl {
+    gap: 10px;
+  }
+
+  .say-ctl button {
+    width: 46px;
+    height: 46px;
+    font-size: 17px;
+  }
+
+  .say-bar {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    margin-top: 8px;
+  }
+
+  .say-hint {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    font-size: 14px;
+  }
+
+  .say-mq {
+    margin: 2.5rem -6vw 0;
+    padding: 11px 0;
+  }
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .say-fl--d,
+  .say-card.is-top .say-qm,
+  .say-card.is-top .say-stars i,
+  .say-card.is-top .say-word,
+  .say-card.is-top .say-av::after,
+  .say-num__cur.is-roll,
+  .say-bar i.is-go,
+  .say-mq__track {
+    animation: none !important;
+  }
+
+  .say-head h2 span i {
+    transform: none !important;
+    transition: none !important;
+  }
 }
