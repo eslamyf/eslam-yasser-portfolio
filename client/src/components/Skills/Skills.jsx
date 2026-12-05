@@ -60,7 +60,6 @@ export const Skills = () => {
   const countRafRef = useRef(null);
   const bubbleTimerRef = useRef(null);
   const honkTimerRef = useRef(null);
-  const speechTimerRef = useRef(null);
   const hoverTimerRef = useRef(null);
   const resumeTimerRef = useRef(null);
   const hoveredShopRef = useRef(null);
@@ -478,34 +477,6 @@ export const Skills = () => {
       // Ignore Web Audio errors if blocked by browser autoplay policy
     }
 
-    // Optional Egyptian Arabic spoken catchphrase via Web Speech API (only if an Arabic voice exists)
-    try {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        const synth = window.speechSynthesis;
-        const voices = synth.getVoices();
-        const arabicVoice =
-          voices.find((v) => v.lang.toLowerCase().includes('ar-eg')) ||
-          voices.find((v) => v.lang.toLowerCase().startsWith('ar'));
-
-        if (arabicVoice) {
-          if (speechTimerRef.current) clearTimeout(speechTimerRef.current);
-          synth.cancel();
-          speechTimerRef.current = setTimeout(() => {
-            if (!mountedRef.current) return;
-            const utter = new SpeechSynthesisUtterance(line.spoken);
-            utter.voice = arabicVoice;
-            utter.lang = arabicVoice.lang || 'ar-EG';
-            utter.rate = 1.05;
-            utter.pitch = 1.0;
-            utter.volume = 0.9;
-            synth.speak(utter);
-          }, 420);
-        }
-      }
-    } catch {
-      // Ignore speechSynthesis errors on unsupported browsers
-    }
-
     setTukState((prev) => ({ ...prev, isHonking: true }));
     if (honkTimerRef.current) clearTimeout(honkTimerRef.current);
     honkTimerRef.current = setTimeout(() => {
@@ -516,12 +487,9 @@ export const Skills = () => {
     say(line.text, 2400);
   }, [say]);
 
-  // Preload speechSynthesis voices & track street visibility
+  // Track street visibility and start initial tour
   useEffect(() => {
     mountedRef.current = true;
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.getVoices();
-    }
 
     const streetEl = streetRef.current;
     if (!streetEl) return;
@@ -547,12 +515,8 @@ export const Skills = () => {
       if (countRafRef.current) cancelAnimationFrame(countRafRef.current);
       if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
       if (honkTimerRef.current) clearTimeout(honkTimerRef.current);
-      if (speechTimerRef.current) clearTimeout(speechTimerRef.current);
       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
       if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
     };
   }, [countTo, tour]);
 

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { initialTestimonials } from '../../data/initialData';
 import { testimonialApi } from '../../api/client';
-import { IconQuote, IconArrowL, IconArrowR } from '../../assets/icons';
 import { VaultCertificates } from './VaultCertificates';
 
 export const TestimonialsSection = () => {
@@ -79,7 +78,7 @@ export const TestimonialsSection = () => {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <IconQuote className="i quote__mark" />
+          <i className="fa-solid fa-quote-right quote__mark" aria-hidden="true" />
 
           <div className="quote__stage" id="quoteStage" aria-live="polite">
             {testimonials.map((t, idx) => {
@@ -118,10 +117,10 @@ export const TestimonialsSection = () => {
 
             <div className="arrows">
               <button className="arrow" id="qPrev" aria-label="Previous testimonial" onClick={prev}>
-                <IconArrowL className="i" />
+                <i className="fa-solid fa-arrow-left" aria-hidden="true" />
               </button>
               <button className="arrow" id="qNext" aria-label="Next testimonial" onClick={next}>
-                <IconArrowR className="i" />
+                <i className="fa-solid fa-arrow-right" aria-hidden="true" />
               </button>
             </div>
           </div>
