@@ -19,6 +19,7 @@ export const RoofCat = ({ shopRefs }) => {
 
   const shopIdRef = useRef('backend');
   const busyRef = useRef(false);
+  const actionTokenRef = useRef(0);
   const mountedRef = useRef(true);
   const lastPhraseRef = useRef(-1);
   const bubbleTimerRef = useRef(null);
@@ -129,6 +130,7 @@ export const RoofCat = ({ shopRefs }) => {
       e.stopPropagation();
       if (busyRef.current) return;
       busyRef.current = true;
+      const myToken = ++actionTokenRef.current;
 
       // 1. Pick a random non-repeating startled phrase & meow!
       let idx = Math.floor(Math.random() * CAT_STARTLE_PHRASES.length);
@@ -140,7 +142,8 @@ export const RoofCat = ({ shopRefs }) => {
 
       playMeow();
       setPhase('startled');
-      showBubble(startleText, 2200);
+      // Keep the startled message clearly visible throughout jump, walk, and settling pause
+      showBubble(startleText, 4600);
 
       // Pick a different house's rooftop to move to
       const others = SHOPS.filter((s) => s.id !== shopIdRef.current);
@@ -148,35 +151,42 @@ export const RoofCat = ({ shopRefs }) => {
       const targetCoords = nextShop ? getRoofCoords(nextShop.id) : null;
       const reduce = prefersReducedMotion();
 
-      await wait(reduce ? 120 : 620);
-      if (!mountedRef.current) return;
+      await wait(reduce ? 180 : 760);
+      if (!mountedRef.current || myToken !== actionTokenRef.current) return;
 
       // 2. Walk / trot across the rooftops to the new house
       if (nextShop && targetCoords) {
         const currentCoords = getRoofCoords(shopIdRef.current) || pos;
         const dist = Math.abs(targetCoords.x - currentCoords.x);
-        const dur = reduce ? 0 : Math.min(1.5, Math.max(0.7, dist / 460));
+        const dur = reduce ? 0 : Math.min(1.5, Math.max(0.75, dist / 440));
 
         setIsLeft(targetCoords.x < currentCoords.x);
         setWalkDur(dur);
         setPhase('walking');
         setPos({ x: targetCoords.x, y: targetCoords.y, ready: true });
 
-        await wait(dur * 1000 + 60);
-        if (!mountedRef.current) return;
+        await wait(dur * 1000 + 80);
+        if (!mountedRef.current || myToken !== actionTokenRef.current) return;
 
         shopIdRef.current = nextShop.id;
         setShopId(nextShop.id);
       }
 
-      // 3. Curl back up and fall asleep on the new roof
+      // 3. Curl back up on the new roof & let the user finish reading the first message
       setPhase('sleeping');
+      busyRef.current = false;
+
+      await wait(reduce ? 900 : 1450);
+      if (!mountedRef.current || myToken !== actionTokenRef.current) return;
+
+      // Brief clean beat before popping up the calm/sleepy second message
+      setBubble((prev) => ({ ...prev, visible: false }));
+      await wait(240);
+      if (!mountedRef.current || myToken !== actionTokenRef.current) return;
+
       const settleText =
         CAT_SETTLE_PHRASES[Math.floor(Math.random() * CAT_SETTLE_PHRASES.length)];
-      showBubble(settleText, 1450);
-
-      await wait(350);
-      busyRef.current = false;
+      showBubble(settleText, 2500);
     },
     [getRoofCoords, playMeow, pos, showBubble]
   );

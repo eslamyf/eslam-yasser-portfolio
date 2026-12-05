@@ -62,6 +62,9 @@ export const Skills = () => {
   const honkTimerRef = useRef(null);
   const hoverTimerRef = useRef(null);
   const resumeTimerRef = useRef(null);
+  const streetScrollTimerRef = useRef(null);
+  const programmaticTimerRef = useRef(null);
+  const isProgrammaticScrollRef = useRef(false);
   const hoveredShopRef = useRef(null);
   const recentPhrasesRef = useRef([]);
   const lastHonkIdxRef = useRef(-1);
@@ -141,15 +144,25 @@ export const Skills = () => {
     return shopEl.offsetLeft + shopEl.offsetWidth / 2 - tukEl.offsetWidth / 2;
   }, []);
 
+  const isScrollableStreet = useCallback(() => {
+    const streetEl = streetRef.current;
+    return Boolean(streetEl && streetEl.scrollWidth > streetEl.clientWidth + 8);
+  }, []);
+
   const follow = useCallback((shopId) => {
     const streetEl = streetRef.current;
     const shopEl = shopRefs.current[shopId];
     if (!streetEl || !shopEl) return;
-    if (streetEl.scrollWidth > streetEl.clientWidth) {
+    if (streetEl.scrollWidth > streetEl.clientWidth + 8) {
+      isProgrammaticScrollRef.current = true;
+      if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
       streetEl.scrollTo({
         left: shopEl.offsetLeft + shopEl.offsetWidth / 2 - streetEl.clientWidth / 2,
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       });
+      programmaticTimerRef.current = setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+      }, 650);
     }
   }, []);
 
@@ -196,10 +209,10 @@ export const Skills = () => {
     [getCurrentX]
   );
 
-  // Gentle ping-pong street patrol so the tuk-tuk stays alive instead of freezing permanently
+  // Gentle ping-pong street patrol (desktop only — on mobile the tuk-tuk follows the swiped house)
   const startPatrol = useCallback(
     async (targets, myToken, initialWait = 2800) => {
-      if (targets.length < 2 || prefersReducedMotion()) return;
+      if (targets.length < 2 || prefersReducedMotion() || isScrollableStreet()) return;
 
       await wait(initialWait);
       if (!mountedRef.current || myToken !== tokenRef.current) return;
@@ -209,7 +222,7 @@ export const Skills = () => {
       let dir = idx === targets.length - 1 ? -1 : 1;
 
       while (mountedRef.current && myToken === tokenRef.current) {
-        if (!inViewRef.current || hoveredShopRef.current) {
+        if (!inViewRef.current || hoveredShopRef.current || isScrollableStreet()) {
           await wait(700);
           continue;
         }
@@ -237,7 +250,7 @@ export const Skills = () => {
         await wait(3000);
       }
     },
-    [centerOf, driveTo, pickRandomPhrase, say]
+    [centerOf, driveTo, isScrollableStreet, pickRandomPhrase, say]
   );
 
   const tour = useCallback(
@@ -270,6 +283,23 @@ export const Skills = () => {
 
       const reduce = prefersReducedMotion();
 
+      // On mobile horizontally-scrollable street, drive directly to the first matching shop
+      // (and let the user's swipe naturally guide the tuk-tuk to any other house)
+      if (isScrollableStreet()) {
+        const firstShop = targets[0];
+        follow(firstShop.id);
+        const destX = centerOf(firstShop.id);
+        if (Math.abs(destX - getCurrentX()) >= 4) {
+          await driveTo(destX, myToken);
+        }
+        if (!mountedRef.current || myToken !== tokenRef.current) return;
+        lastOpenIdRef.current = firstShop.id;
+        setActiveShopId(firstShop.id);
+        setOpenShops((prev) => ({ ...prev, [firstShop.id]: true }));
+        say(pickRandomPhrase(firstShop.id), 2200);
+        return;
+      }
+
       for (const shop of route) {
         if (!mountedRef.current || myToken !== tokenRef.current) return;
         follow(shop.id);
@@ -291,7 +321,7 @@ export const Skills = () => {
         startPatrol(targets, myToken, 2400);
       }
     },
-    [centerOf, driveTo, follow, getCurrentX, pickRandomPhrase, say, startPatrol]
+    [centerOf, driveTo, follow, getCurrentX, isScrollableStreet, pickRandomPhrase, say, startPatrol]
   );
 
   const handleSelectFilter = useCallback(
@@ -517,8 +547,57 @@ export const Skills = () => {
       if (honkTimerRef.current) clearTimeout(honkTimerRef.current);
       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
       if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+      if (streetScrollTimerRef.current) clearTimeout(streetScrollTimerRef.current);
+      if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
     };
   }, [countTo, tour]);
+
+  // Mobile: automatically drive the tuk-tuk to whichever house the user swipes onto
+  useEffect(() => {
+    const streetEl = streetRef.current;
+    if (!streetEl) return;
+
+    const findCenteredShop = () => {
+      const viewCenter = streetEl.scrollLeft + streetEl.clientWidth / 2;
+      let closest = null;
+      let minDist = Infinity;
+      for (const s of SHOPS) {
+        const el = shopRefs.current[s.id];
+        if (!el) continue;
+        const shopCenter = el.offsetLeft + el.offsetWidth / 2;
+        const d = Math.abs(shopCenter - viewCenter);
+        if (d < minDist) {
+          minDist = d;
+          closest = s;
+        }
+      }
+      return closest;
+    };
+
+    const onStreetScroll = () => {
+      if (isProgrammaticScrollRef.current) return;
+      if (streetEl.scrollWidth <= streetEl.clientWidth + 8) return;
+
+      if (streetScrollTimerRef.current) clearTimeout(streetScrollTimerRef.current);
+      streetScrollTimerRef.current = setTimeout(() => {
+        if (!mountedRef.current || isProgrammaticScrollRef.current) return;
+        const centered = findCenteredShop();
+        if (!centered) return;
+        const targetX = centerOf(centered.id);
+        const needsDrive =
+          centered.id !== lastOpenIdRef.current || Math.abs(targetX - getCurrentX()) > 12;
+        if (needsDrive) {
+          visitShop(centered.id, { fromHover: true });
+        }
+      }, 130);
+    };
+
+    streetEl.addEventListener('scroll', onStreetScroll, { passive: true });
+    return () => {
+      streetEl.removeEventListener('scroll', onStreetScroll);
+      if (streetScrollTimerRef.current) clearTimeout(streetScrollTimerRef.current);
+    };
+  }, [centerOf, getCurrentX, visitShop]);
 
   // Keep tuk-tuk aligned with its active shop after window resize
   useEffect(() => {

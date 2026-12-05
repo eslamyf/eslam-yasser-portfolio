@@ -1,41 +1,62 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { flushSync } from 'react-dom';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const ThemeContext = createContext();
 
+const getInitialTheme = () => {
+  try {
+    const domAttr = document.documentElement.getAttribute('data-theme');
+    if (domAttr === 'light' || domAttr === 'dark') return domAttr;
+    const saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    const prefersDark =
+      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+};
+
+const applyThemeToDom = (nextTheme) => {
+  document.documentElement.setAttribute('data-theme', nextTheme);
+  try {
+    localStorage.setItem('theme', nextTheme);
+  } catch {}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', nextTheme === 'dark' ? '#1a0f26' : '#fff6ea');
+  }
+};
+
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem('theme');
-      if (saved === 'light' || saved === 'dark') return saved;
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      return prefersDark ? 'dark' : 'light';
-    } catch (e) {
-      return 'light';
-    }
-  });
+  const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem('theme', theme);
-    } catch (e) {}
-
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#1a0f26' : '#fff6ea');
-    }
+    applyThemeToDom(theme);
   }, [theme]);
 
-  const toggleTheme = (e) => {
-    const nextTheme = theme === 'light' ? 'dark' : 'light';
+  const toggleTheme = useCallback((e) => {
+    // Always read live DOM attribute so EVERY single click flips immediately without lag or freeze
+    const liveTheme =
+      document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const nextTheme = liveTheme === 'dark' ? 'light' : 'dark';
 
-    // Get origin coordinates of the toggle button / click
+    applyThemeToDom(nextTheme);
+    setTheme(nextTheme);
+
+    // Subtle non-blocking circular ripple from the toggle button (never intercepts clicks)
+    const isReducedMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isReducedMotion) return;
+
     let x = window.innerWidth - 75;
     let y = 35;
-
     if (e) {
-      if (typeof e.clientX === 'number' && e.clientX > 0 && typeof e.clientY === 'number' && e.clientY > 0) {
+      if (
+        typeof e.clientX === 'number' &&
+        e.clientX > 0 &&
+        typeof e.clientY === 'number' &&
+        e.clientY > 0
+      ) {
         x = e.clientX;
         y = e.clientY;
       } else if (e.currentTarget && typeof e.currentTarget.getBoundingClientRect === 'function') {
@@ -45,71 +66,38 @@ export const ThemeProvider = ({ children }) => {
       }
     }
 
-    // Maximum distance from origin to furthest screen corner
-    const endRadius = Math.hypot(
+    const maxR = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
 
-    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Modern native View Transitions API with circular diagonal reveal
-    if (document.startViewTransition && !isReducedMotion) {
-      const transition = document.startViewTransition(() => {
-        document.documentElement.setAttribute('data-theme', nextTheme);
-        try {
-          localStorage.setItem('theme', nextTheme);
-        } catch (err) {}
-        flushSync(() => {
-          setTheme(nextTheme);
-        });
-      });
-
-      transition.ready.then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`
-            ]
-          },
-          {
-            duration: 800,
-            easing: 'cubic-bezier(0.2, 0, 0, 1)',
-            pseudoElement: '::view-transition-new(root)'
-          }
-        );
-      });
-      return;
-    }
-
-    // Elegant circular overlay fallback for browsers without View Transitions
-    const overlay = document.createElement('div');
-    overlay.className = 'theme-circle-overlay';
-    overlay.style.cssText = `
+    const ripple = document.createElement('span');
+    ripple.setAttribute('aria-hidden', 'true');
+    ripple.style.cssText = `
       position: fixed;
-      inset: 0;
+      left: ${x}px;
+      top: ${y}px;
+      width: ${maxR * 2}px;
+      height: ${maxR * 2}px;
+      margin-left: ${-maxR}px;
+      margin-top: ${-maxR}px;
+      border-radius: 50%;
       pointer-events: none;
-      z-index: 999999;
-      background: ${nextTheme === 'dark' ? '#1a0f26' : '#fff6ea'};
-      clip-path: circle(0px at ${x}px ${y}px);
-      transition: clip-path 0.8s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s ease 0.75s;
+      z-index: 99990;
+      background: radial-gradient(circle, ${nextTheme === 'dark' ? 'rgba(255,212,94,0.22)' : 'rgba(255,93,122,0.18)'} 0%, transparent 65%);
+      transform: scale(0);
+      opacity: 0.9;
+      transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 460ms ease-out;
     `;
-    document.body.appendChild(overlay);
-
+    document.body.appendChild(ripple);
     requestAnimationFrame(() => {
-      overlay.style.clipPath = `circle(${endRadius}px at ${x}px ${y}px)`;
+      ripple.style.transform = 'scale(1)';
+      ripple.style.opacity = '0';
     });
-
     setTimeout(() => {
-      document.documentElement.setAttribute('data-theme', nextTheme);
-      setTheme(nextTheme);
-      overlay.style.opacity = '0';
-      setTimeout(() => {
-        overlay.remove();
-      }, 350);
-    }, 700);
-  };
+      ripple.remove();
+    }, 500);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>

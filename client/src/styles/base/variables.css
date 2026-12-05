@@ -98,7 +98,15 @@
   color-scheme: dark;
 }
 
-/* Circular View Transition for Theme Switch */
+/* Circular View Transition for Theme Switch (never block clicks during animation) */
+::view-transition,
+::view-transition-group(root),
+::view-transition-image-pair(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  pointer-events: none;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { initialCertificates } from '../../data/initialData';
 import { certificateApi } from '../../api/client';
 
@@ -20,32 +20,12 @@ const isImageUrl = (url) => {
   );
 };
 
-const getShortYear = (dateStr = '') => {
-  const m = String(dateStr).match(/\b(20\d{2})\b/);
-  return m ? m[1] : dateStr;
-};
-
-const getShortTitle = (title = '') => {
-  const map = {
-    'Python Programming Fundamentals': 'Python Fundamentals',
-    'Learn C++ from Scratch': 'C++ from Scratch',
-    'The 2026 ICPC Egyptian Collegiate Programming Contest (ECPC)': 'ICPC · ECPC 2026',
-    'Cybersecurity Academy (Undergraduate Level)': 'Cybersecurity Academy',
-    'NASA International Space Apps Challenge': 'NASA Space Apps',
-    'InnovEgypt Program': 'InnovEgypt Program',
-    'Startup Innovation Lab': 'Startup Innovation Lab',
-  };
-  if (map[title]) return map[title];
-  return title.length > 26 ? `${title.slice(0, 24).trim()}…` : title;
-};
-
 const normalizeCert = (c, i) => {
   const title = c.name || c.title || 'Certificate';
   const rawImg = c.image || (isImageUrl(c.pdfFile) ? c.pdfFile : c.img || '');
   return {
     _id: c._id || `cert-${i}`,
     title,
-    short: getShortTitle(title),
     org: c.org || c.issuer || c.subtitle || c.organization || 'Verified Institution',
     date: c.date || c.issueDate || c.year || '2026',
     duration: c.duration || '',
@@ -62,23 +42,44 @@ const normalizeCert = (c, i) => {
   };
 };
 
-// Deterministic night-sky stars so re-renders never jump positions
-const PYR_STARS = Array.from({ length: 38 }, (_, i) => ({
-  left: `${((i * 29 + 7) % 94) + 3}%`,
-  top: `${((i * 19 + 5) % 52) + 3}%`,
-  delay: `${((i * 0.37) % 2.4).toFixed(2)}s`,
-}));
+const PARALLAX_SHAPES = [
+  { kind: 'c', speed: 0.25 },
+  { kind: 't', speed: 0.5 },
+  { kind: 's', speed: 0.35 },
+  { kind: 'q', speed: 0.6 },
+];
+
+const PharaohMaskSvg = () => (
+  <svg viewBox="0 0 40 48" aria-hidden="true">
+    <g stroke="#2a1638" strokeWidth="2.2" strokeLinejoin="round">
+      <path d="M5 16Q20-4 35 16L39 45 28 41V26H12V41L1 45Z" fill="#e8b923" />
+      <path d="M8 20 5 41M13 14 11 38M32 20l3 21M27 14l2 24" stroke="#1a3a8a" strokeWidth="2.4" fill="none" />
+      <ellipse cx="20" cy="23" rx="8" ry="11" fill="#f6d27a" />
+      <path d="M17.5 41h5v6h-5Z" fill="#1a3a8a" />
+    </g>
+    <path d="M13 21h5M22 21h5" stroke="#2a1638" strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M16 29q4 3 8 0" stroke="#2a1638" strokeWidth="2" fill="none" strokeLinecap="round" />
+    <path d="M12 14Q20 8 28 14" stroke="#d63058" strokeWidth="3" fill="none" />
+  </svg>
+);
 
 export const VaultCertificates = () => {
   const [certs, setCerts] = useState(() => initialCertificates.map(normalizeCert));
-  const [selectedLv, setSelectedLv] = useState(() => initialCertificates.length);
-  const [isClimbing, setIsClimbing] = useState(false);
-  const [inView, setInView] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [rollKey, setRollKey] = useState(0);
   const [selectedImg, setSelectedImg] = useState(null);
 
-  const sectionRef = useRef(null);
-  const climbTimerRef = useRef(null);
-  const touchStartRef = useRef({ x: 0, y: 0 });
+  const secRef = useRef(null);
+  const pinRef = useRef(null);
+  const trackWrapRef = useRef(null);
+  const trackRef = useRef(null);
+  const ghostRef = useRef(null);
+  const railRef = useRef(null);
+  const fillRef = useRef(null);
+  const pharaohRef = useRef(null);
+  const shapeRefs = useRef([]);
+  const activeIdxRef = useRef(0);
+  const boomedRef = useRef(false);
 
   // Fetch dynamic certificates from backend if available
   useEffect(() => {
@@ -86,32 +87,10 @@ export const VaultCertificates = () => {
       .getAll()
       .then((res) => {
         if (res.data?.success && res.data?.data?.length > 0) {
-          const mapped = res.data.data.map(normalizeCert);
-          setCerts(mapped);
-          setSelectedLv(mapped.length);
+          setCerts(res.data.data.map(normalizeCert));
         }
       })
       .catch(() => {});
-  }, []);
-
-  // Trigger pyramid rise & drop animation when scrolled into view
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setInView(true);
-      return;
-    }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setInView(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
   }, []);
 
   // Close lightbox on Escape key
@@ -124,353 +103,398 @@ export const VaultCertificates = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedImg]);
 
-  const stopClimb = useCallback(() => {
-    if (climbTimerRef.current) {
-      clearInterval(climbTimerRef.current);
-      climbTimerRef.current = null;
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const isMobileViewport = () =>
+    typeof window !== 'undefined' && window.innerWidth <= 860;
+
+  // Confetti burst when reaching the summit / final certificate
+  const triggerBoom = useCallback(() => {
+    if (prefersReducedMotion()) return;
+    const pin = pinRef.current;
+    const rail = railRef.current;
+    const pharaoh = pharaohRef.current;
+    if (!pin || !rail || !pharaoh) return;
+
+    const cols = ['#ffd45e', '#2ba6b4', '#1a3a8a', '#d6305a'];
+    const pinRect = pin.getBoundingClientRect();
+    const phRect = pharaoh.getBoundingClientRect();
+    const x = phRect.left - pinRect.left + phRect.width / 2;
+    const y = Math.max(40, phRect.top - pinRect.top);
+
+    for (let i = 0; i < 46; i++) {
+      const piece = document.createElement('i');
+      piece.className = 'cred-cf';
+      piece.style.cssText = `left:${x}px;top:${y}px;background:${cols[i % cols.length]}`;
+      pin.appendChild(piece);
+      const a = Math.random() * Math.PI;
+      const v = 130 + Math.random() * 290;
+      const anim = piece.animate(
+        [
+          { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+          {
+            transform: `translate(${Math.cos(a) * v * -1}px,${-Math.sin(a) * v}px) rotate(${Math.random() * 720}deg)`,
+            opacity: 0,
+          },
+        ],
+        {
+          duration: 1150 + Math.random() * 550,
+          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)',
+        }
+      );
+      anim.onfinish = () => piece.remove();
     }
-    setIsClimbing(false);
   }, []);
 
-  useEffect(() => () => stopClimb(), [stopClimb]);
+  // Apply visual progress p in [0, 1] to parallax, rail, pharaoh, counter & confetti
+  const applyProgress = useCallback(
+    (p, totalDist, isDesktop) => {
+      const clamped = Math.min(1, Math.max(0, p));
 
-  const handlePickLevel = useCallback(
-    (lv) => {
-      stopClimb();
-      setSelectedLv(lv);
+      if (isDesktop && trackRef.current) {
+        trackRef.current.style.transform = `translate3d(${-clamped * totalDist}px, 0, 0)`;
+      } else if (trackRef.current) {
+        trackRef.current.style.transform = '';
+      }
+
+      if (ghostRef.current) {
+        ghostRef.current.style.transform = `translate3d(${-clamped * totalDist * 0.35}px, 0, 0)`;
+      }
+
+      const vw = window.innerWidth;
+      shapeRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const sp = PARALLAX_SHAPES[i]?.speed ?? 0.35;
+        const rot = clamped * 360 * (i % 2 ? -1 : 1);
+        const baseOffset = ((i * 28 + 10) * vw) / 100;
+        el.style.transform = `translate3d(${baseOffset - clamped * totalDist * sp}px, 0, 0) rotate(${rot}deg)`;
+      });
+
+      if (fillRef.current) fillRef.current.style.width = `${clamped * 100}%`;
+      if (pharaohRef.current) pharaohRef.current.style.left = `${clamped * 100}%`;
+
+      const idx = Math.round(clamped * Math.max(0, certs.length - 1));
+      if (idx !== activeIdxRef.current) {
+        activeIdxRef.current = idx;
+        setActiveIdx(idx);
+        setRollKey((k) => k + 1);
+      }
+
+      const threshold = isDesktop ? 0.985 : 0.94;
+      if (clamped > threshold && !boomedRef.current) {
+        boomedRef.current = true;
+        triggerBoom();
+      }
+      if (clamped < 0.78) {
+        boomedRef.current = false;
+      }
     },
-    [stopClimb]
+    [certs.length, triggerBoom]
   );
 
-  const handlePrev = useCallback(() => {
-    stopClimb();
-    setSelectedLv((prev) => Math.max(1, prev - 1));
-  }, [stopClimb]);
+  // Desktop sticky scroll-pin engine & responsive resize management
+  useEffect(() => {
+    const sec = secRef.current;
+    const track = trackRef.current;
+    const trackWrap = trackWrapRef.current;
+    if (!sec || !track) return;
 
-  const handleNext = useCallback(() => {
-    stopClimb();
-    setSelectedLv((prev) => Math.min(certs.length, prev + 1));
-  }, [certs.length, stopClimb]);
+    const getDesktopDist = () => Math.max(0, track.scrollWidth - window.innerWidth);
 
-  const handleTouchStart = (e) => {
-    touchStartRef.current = {
-      x: e.touches[0].clientX,
-      y: e.touches[0].clientY,
-    };
-  };
-
-  const handleTouchEnd = (e) => {
-    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
-    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
-    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
-      if (dx < 0) handleNext();
-      else handlePrev();
-    }
-  };
-
-  const handleToggleClimb = useCallback(() => {
-    if (isClimbing) {
-      stopClimb();
-      return;
-    }
-    if (certs.length === 0) return;
-
-    let current = 1;
-    setSelectedLv(1);
-    setIsClimbing(true);
-
-    climbTimerRef.current = setInterval(() => {
-      current += 1;
-      if (current > certs.length) {
-        stopClimb();
+    const updateLayout = () => {
+      const mobile = isMobileViewport() || prefersReducedMotion();
+      if (mobile) {
+        sec.style.height = 'auto';
+        if (track) track.style.transform = '';
+        if (trackWrap) {
+          const maxScroll = Math.max(1, trackWrap.scrollWidth - trackWrap.clientWidth);
+          const p = trackWrap.scrollLeft / maxScroll;
+          applyProgress(p, maxScroll, false);
+        }
         return;
       }
-      setSelectedLv(current);
-    }, 1500);
-  }, [certs.length, isClimbing, stopClimb]);
 
-  const activeLv = Math.min(Math.max(1, selectedLv), Math.max(1, certs.length));
-  const activeCert = certs[activeLv - 1] || certs[0];
+      const d = getDesktopDist();
+      sec.style.height = `${d + window.innerHeight}px`;
+      const max = Math.max(1, sec.offsetHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / max));
+      applyProgress(p, d, true);
+    };
 
-  // Top-to-bottom steps for desktop pyramid (40% summit -> 96% base)
-  const reversedSteps = useMemo(() => {
-    const total = certs.length;
-    return [...certs].reverse().map((cert, idx) => {
-      const lv = total - idx;
-      const ratio = total > 1 ? idx / (total - 1) : 1;
-      const widthPct = Math.round(40 + ratio * 56);
-      return { cert, lv, widthPct };
-    });
-  }, [certs]);
+    const onWindowScroll = () => {
+      if (isMobileViewport() || prefersReducedMotion()) return;
+      const d = getDesktopDist();
+      const max = Math.max(1, sec.offsetHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / max));
+      applyProgress(p, d, true);
+    };
 
-  const sunStyle = {
-    transform: `translateY(${(certs.length - activeLv) * 9}px) scale(${(0.84 + activeLv * 0.025).toFixed(3)})`,
+    const onMobileScroll = () => {
+      if (!isMobileViewport() && !prefersReducedMotion()) return;
+      if (!trackWrap) return;
+      const maxScroll = Math.max(1, trackWrap.scrollWidth - trackWrap.clientWidth);
+      const p = trackWrap.scrollLeft / maxScroll;
+      applyProgress(p, maxScroll, false);
+    };
+
+    updateLayout();
+    const raf = requestAnimationFrame(updateLayout);
+    const t = setTimeout(updateLayout, 250);
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateLayout);
+      ro.observe(track);
+    }
+
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    window.addEventListener('resize', updateLayout);
+    if (trackWrap) trackWrap.addEventListener('scroll', onMobileScroll, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      if (ro) ro.disconnect();
+      window.removeEventListener('scroll', onWindowScroll);
+      window.removeEventListener('resize', updateLayout);
+      if (trackWrap) trackWrap.removeEventListener('scroll', onMobileScroll);
+    };
+  }, [certs.length, applyProgress]);
+
+  // Jump cleanly to any certificate index (works on both desktop sticky & mobile swipe!)
+  const jumpToCert = useCallback(
+    (idx) => {
+      const clampedIdx = Math.min(Math.max(0, idx), Math.max(0, certs.length - 1));
+      const ratio = certs.length > 1 ? clampedIdx / (certs.length - 1) : 0;
+
+      if (isMobileViewport() || prefersReducedMotion()) {
+        const trackWrap = trackWrapRef.current;
+        if (!trackWrap) return;
+        const maxScroll = Math.max(0, trackWrap.scrollWidth - trackWrap.clientWidth);
+        trackWrap.scrollTo({
+          left: ratio * maxScroll,
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+        return;
+      }
+
+      const sec = secRef.current;
+      if (!sec) return;
+      const secTop = sec.getBoundingClientRect().top + window.scrollY;
+      const max = Math.max(0, sec.offsetHeight - window.innerHeight);
+      window.scrollTo({
+        top: secTop + ratio * max,
+        behavior: 'smooth',
+      });
+    },
+    [certs.length]
+  );
+
+  // 3D hover tilt on certificate preview frame
+  const handleCertMouseMove = (e) => {
+    if (isMobileViewport() || prefersReducedMotion()) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const ry = ((e.clientX - r.left) / r.width - 0.5) * 18;
+    const rx = -((e.clientY - r.top) / r.height - 0.5) * 18;
+    el.style.transform = `perspective(500px) rotateY(${ry.toFixed(1)}deg) rotateX(${rx.toFixed(1)}deg)`;
   };
 
-  if (!activeCert) return null;
+  const handleCertMouseLeave = (e) => {
+    e.currentTarget.style.transform = '';
+  };
+
+  const totalStr = String(certs.length).padStart(2, '0');
+  const currentStr = String(activeIdx + 1).padStart(2, '0');
 
   return (
-    <div
-      className={`wrap pyr-proof ${inView ? 'is-in' : ''}`}
-      id="vault"
-      ref={sectionRef}
-    >
-      {/* Mobile-only: Compact Cairo Sunset Mini-Pyramid Stepper Bar */}
-      <div className="pyr-mbar" aria-label="Certificates quick pyramid navigation">
-        <div className="pyr-mbar__sky" aria-hidden="true">
-          <span className="pyr-mbar__sun" />
-          <div className="pyr-mbar__stars">
-            {PYR_STARS.slice(0, 14).map((s, idx) => (
-              <i key={idx} style={{ left: s.left, top: s.top, animationDelay: s.delay }} />
-            ))}
-          </div>
+    <div className="cred-sec" id="vault" ref={secRef}>
+      <div className="cred-pin" ref={pinRef}>
+        {/* Background parallax ghost typography & geometric shapes */}
+        <div className="cred-ghost" ref={ghostRef} aria-hidden="true">
+          CREDENTIALS · CREDENTIALS · CREDENTIALS
         </div>
 
-        <div className="pyr-mbar__top">
-          <button
-            type="button"
-            className="pyr-mbar__climb"
-            onClick={handleToggleClimb}
-            aria-pressed={isClimbing}
+        {PARALLAX_SHAPES.map((sh, i) => (
+          <div
+            key={sh.kind}
+            ref={(el) => {
+              shapeRefs.current[i] = el;
+            }}
+            className={`cred-sh cred-sh--${sh.kind}`}
+            aria-hidden="true"
           >
-            <i className={`fa-solid ${isClimbing ? 'fa-pause' : 'fa-play'}`} aria-hidden="true" />
-            <span>{isClimbing ? 'Pause' : 'Climb'}</span>
-          </button>
+            {sh.kind === 's' && <i className="fa-solid fa-star" />}
+          </div>
+        ))}
 
-          <span className="pyr-mbar__lvl" aria-live="polite">
-            <i className="fa-solid fa-trophy" aria-hidden="true" />
-            <span>
-              LV.{String(activeLv).padStart(2, '0')} / {String(certs.length).padStart(2, '0')}
+        {/* Header: Existing 06 Credentials heading + rolling 01 / 07 counter */}
+        <div className="cred-head">
+          <div>
+            <p className="cred-kicker">
+              <span>06</span> — CREDENTIALS
+            </p>
+            <h2 className="cred-title">Certificates &amp; licenses.</h2>
+          </div>
+
+          <div className="cred-count" aria-live="polite" aria-label={`Certificate ${activeIdx + 1} of ${certs.length}`}>
+            <span key={rollKey} className="cred-count__num is-roll">
+              {currentStr}
             </span>
-          </span>
-
-          <div className="pyr-mbar__arrows">
-            <button
-              type="button"
-              className="pyr-mbar__arrow"
-              onClick={handlePrev}
-              disabled={activeLv <= 1}
-              aria-label="Previous certificate level"
-            >
-              <i className="fa-solid fa-chevron-left" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="pyr-mbar__arrow"
-              onClick={handleNext}
-              disabled={activeLv >= certs.length}
-              aria-label="Next certificate level"
-            >
-              <i className="fa-solid fa-chevron-right" aria-hidden="true" />
-            </button>
+            <small>/ {totalStr}</small>
           </div>
         </div>
 
-        {/* Ascending mini-pyramid bars (tap any level 01..N right above the card!) */}
-        <div className="pyr-mbar__steps" role="tablist" aria-label="Select certificate level">
-          {certs.map((cert, idx) => {
-            const lv = idx + 1;
-            const isSelected = lv === activeLv;
-            const isLit = lv <= activeLv;
-            const pct = certs.length > 1 ? 36 + (idx / (certs.length - 1)) * 64 : 100;
-
-            return (
-              <button
-                key={cert._id || lv}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls="pyrCertDetail"
-                aria-label={`Level ${lv}: ${cert.title}`}
-                className={`pyr-mbar__step ${isLit ? 'is-lit' : ''} ${isSelected ? 'is-sel' : ''}`}
-                style={{ '--h': `${Math.round(pct)}%` }}
-                onClick={() => handlePickLevel(lv)}
-              >
-                {isSelected && (
-                  <i className="fa-solid fa-star pyr-mbar__star" aria-hidden="true" />
-                )}
-                <span className="pyr-mbar__bar">
-                  <span>{String(lv).padStart(2, '0')}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="pyr-mbar__ground" aria-hidden="true" />
-      </div>
-
-      <div className="pyr-layout">
-        {/* Desktop: Full Interactive Egyptian Step Pyramid */}
-        <div className="pyr" aria-label="Certificates pyramid">
-          <button
-            type="button"
-            className="pyr__climb"
-            onClick={handleToggleClimb}
-            aria-pressed={isClimbing}
-          >
-            <i
-              className={`fa-solid ${isClimbing ? 'fa-pause' : 'fa-play'}`}
-              aria-hidden="true"
-            />
-            <span>{isClimbing ? 'Pause' : 'Climb'}</span>
-          </button>
-
-          <div className="pyr__lvl" aria-live="polite">
-            <i className="fa-solid fa-trophy" aria-hidden="true" />
-            <span>
-              LEVEL {activeLv} / {certs.length}
-            </span>
-          </div>
-
-          <div className="pyr__stars" aria-hidden="true">
-            {PYR_STARS.map((s, idx) => (
-              <i
-                key={idx}
-                style={{ left: s.left, top: s.top, animationDelay: s.delay }}
-              />
-            ))}
-          </div>
-
-          <div className="pyr__sun" style={sunStyle} aria-hidden="true" />
-
-          <div className="pyr__capstone" aria-hidden="true">
-            <i className="fa-solid fa-star" />
-          </div>
-
-          <div className="pyr__steps" role="tablist" aria-label="Certificates by level">
-            {reversedSteps.map(({ cert, lv, widthPct }) => {
-              const isSelected = lv === activeLv;
-              const isLit = lv <= activeLv;
-              const num = String(lv).padStart(2, '0');
+        {/* Horizontal Ticket Cards Track */}
+        <div className="cred-track-wrap" ref={trackWrapRef}>
+          <div className="cred-track" ref={trackRef}>
+            {certs.map((cert, i) => {
+              const isOn = activeIdx === i;
+              const isFinal = i === certs.length - 1;
+              const num = String(i + 1).padStart(2, '0');
 
               return (
-                <button
-                  key={cert._id || lv}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  aria-controls="pyrCertDetail"
-                  title={cert.title}
-                  className={`pyr__step ${isLit ? 'is-lit' : ''} ${isSelected ? 'is-sel' : ''}`}
-                  style={{ '--w': `${widthPct}%`, '--lv': lv }}
-                  onClick={() => handlePickLevel(lv)}
+                <article
+                  key={cert._id || i}
+                  className={`cred-card ${isOn ? 'is-on' : ''} ${isFinal ? 'is-final' : ''}`}
+                  onClick={() => {
+                    if (!isOn) jumpToCert(i);
+                  }}
                 >
-                  <span className="pyr__step-main">
-                    <span className="pyr__step-n">LV.{num}</span>
-                    <span className="pyr__step-t">{cert.short}</span>
-                  </span>
-                  <span className="pyr__step-y">{getShortYear(cert.date)}</span>
-                </button>
+                  <div className="cred-card__top">
+                    <span className="cred-card__v">
+                      <i className="fa-solid fa-shield-halved" aria-hidden="true" />
+                      <span>Verified credential</span>
+                    </span>
+                    <span className="cred-card__lv">LV.{num}</span>
+                  </div>
+
+                  {/* Certificate preview thumbnail + VERIFIED pop stamp */}
+                  <div className="cred-cert-wrap">
+                    {cert.img ? (
+                      <button
+                        type="button"
+                        className="cred-cert"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedImg({ src: cert.img, title: cert.title });
+                        }}
+                        onMouseMove={handleCertMouseMove}
+                        onMouseLeave={handleCertMouseLeave}
+                        aria-label={`Preview ${cert.title} certificate`}
+                        title="Click to view full certificate"
+                      >
+                        <img src={cert.img} alt={cert.title} loading="lazy" />
+                        <span className="cred-cert__zoom" aria-hidden="true">
+                          <i className="fa-solid fa-magnifying-glass-plus" />
+                        </span>
+                      </button>
+                    ) : (
+                      <div
+                        className="cred-cert"
+                        onMouseMove={handleCertMouseMove}
+                        onMouseLeave={handleCertMouseLeave}
+                      >
+                        <i className="fa-solid fa-graduation-cap cred-cert__icon" aria-hidden="true" />
+                        <b>CERTIFICATE</b>
+                      </div>
+                    )}
+                    <span className="cred-stamp" aria-hidden="true">
+                      VERIFIED
+                    </span>
+                  </div>
+
+                  <h3>{cert.title}</h3>
+
+                  <div className="cred-org">
+                    {cert.org}
+                    {cert.duration ? ` · ${cert.duration}` : ''}
+                  </div>
+
+                  <div className="cred-meta">
+                    <span>
+                      <i className="fa-solid fa-mountain" aria-hidden="true" />
+                      Level {num} of {totalStr}
+                    </span>
+                    <span>
+                      <i className="fa-regular fa-calendar" aria-hidden="true" />
+                      {cert.date}
+                    </span>
+                  </div>
+
+                  {cert.desc && <p className="cred-desc">{cert.desc}</p>}
+
+                  <div className="cred-tags">
+                    {cert.tags?.map((tag, tIdx) => (
+                      <span key={tIdx}>{tag}</span>
+                    ))}
+                  </div>
+
+                  <a
+                    className="cred-link"
+                    href={cert.link}
+                    target={cert.link === '#' ? '_self' : '_blank'}
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span>View credential / Details</span>
+                    <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+                  </a>
+
+                  <div className="cred-big" aria-hidden="true">
+                    {num}
+                  </div>
+                </article>
               );
             })}
           </div>
-
-          <div className="pyr__ground" aria-hidden="true" />
         </div>
 
-        {/* Active Certificate Credential Card (Swipeable on Mobile!) */}
-        <div
-          className="pyr-detail"
-          id="pyrCertDetail"
-          role="tabpanel"
-          aria-live="polite"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <article className="pyr-cred" key={activeCert._id || activeLv}>
-            <div className="pyr-cred__grid">
-              <div className="pyr-cred__info">
-                <div className="pyr-cred__top">
-                  <span className="pyr-cred__verified">
-                    <i className="fa-solid fa-shield-halved" aria-hidden="true" />
-                    <span>Verified credential</span>
-                  </span>
-                  {activeCert.credentialId && (
-                    <span className="pyr-cred__id">{activeCert.credentialId}</span>
-                  )}
-                </div>
+        {/* Golden Pyramid Milestone Rail + Floating Pharaoh Mask */}
+        <div className="cred-rail-bar">
+          <button
+            type="button"
+            className="cred-nav-btn"
+            onClick={() => jumpToCert(activeIdx - 1)}
+            disabled={activeIdx <= 0}
+            aria-label="Previous certificate"
+          >
+            <i className="fa-solid fa-chevron-left" aria-hidden="true" />
+          </button>
 
-                <h3>{activeCert.title}</h3>
+          <div className="cred-rail" ref={railRef}>
+            <i className="cred-rail__fill" ref={fillRef} aria-hidden="true" />
+            {certs.map((cert, i) => {
+              const leftPct = certs.length > 1 ? (i / (certs.length - 1)) * 100 : 0;
+              return (
+                <button
+                  key={cert._id || i}
+                  type="button"
+                  className={`cred-rail__pyr ${i <= activeIdx ? 'is-on' : ''}`}
+                  style={{ left: `${leftPct}%` }}
+                  onClick={() => jumpToCert(i)}
+                  aria-label={`Jump to certificate ${i + 1}: ${cert.title}`}
+                  title={cert.title}
+                />
+              );
+            })}
+            <span className="cred-pharaoh" ref={pharaohRef} aria-hidden="true">
+              <PharaohMaskSvg />
+            </span>
+          </div>
 
-                <div className="pyr-cred__who">
-                  {activeCert.org}
-                  {activeCert.duration ? ` · ${activeCert.duration}` : ''}
-                </div>
-
-                <div className="pyr-cred__meta">
-                  <span>
-                    <i className="fa-solid fa-mountain" aria-hidden="true" />
-                    Level {String(activeLv).padStart(2, '0')} of {String(certs.length).padStart(2, '0')}
-                  </span>
-                  <span>
-                    <i className="fa-regular fa-calendar" aria-hidden="true" />
-                    {activeCert.date}
-                  </span>
-                </div>
-
-                {activeCert.desc && <p className="pyr-cred__desc">{activeCert.desc}</p>}
-
-                <ul className="tags">
-                  {activeCert.tags?.map((tag, tIdx) => (
-                    <li key={tIdx}>{tag}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="pyr-cred__visual">
-                {activeCert.img ? (
-                  <button
-                    type="button"
-                    className="pyr-cred__thumb"
-                    onClick={() => setSelectedImg(activeCert.img)}
-                    aria-label={`Preview ${activeCert.title} certificate image`}
-                    title="Click to view full certificate"
-                  >
-                    <img src={activeCert.img} alt={activeCert.title} loading="lazy" />
-                    <span className="pyr-cred__zoom" aria-hidden="true">
-                      <i className="fa-solid fa-magnifying-glass-plus" />
-                    </span>
-                  </button>
-                ) : (
-                  <a
-                    href={activeCert.link}
-                    target={activeCert.link === '#' ? '_self' : '_blank'}
-                    rel="noopener noreferrer"
-                    className="pyr-cred__thumb pyr-cred__thumb--placeholder"
-                    title="View certificate document"
-                  >
-                    <span className="pyr-cred__ph">
-                      <i className="fa-solid fa-graduation-cap" aria-hidden="true" />
-                      <span>
-                        CERTIFICATE
-                        <br />
-                        {activeCert.org.split('·')[0].trim()}
-                      </span>
-                    </span>
-                  </a>
-                )}
-                <span className="pyr-cred__seal" aria-hidden="true">
-                  VERIFIED
-                </span>
-              </div>
-            </div>
-
-            <a
-              className="pyr-cred__view"
-              href={activeCert.link}
-              target={activeCert.link === '#' ? '_self' : '_blank'}
-              rel="noopener noreferrer"
-            >
-              <span>View credential / Details</span>
-              <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
-            </a>
-          </article>
-
-          <p className="pyr-swipe-hint" aria-hidden="true">
-            <i className="fa-solid fa-arrows-left-right" />
-            <span>Swipe card or tap a level above</span>
-          </p>
+          <button
+            type="button"
+            className="cred-nav-btn"
+            onClick={() => jumpToCert(activeIdx + 1)}
+            disabled={activeIdx >= certs.length - 1}
+            aria-label="Next certificate"
+          >
+            <i className="fa-solid fa-chevron-right" aria-hidden="true" />
+          </button>
         </div>
       </div>
 
@@ -484,7 +508,7 @@ export const VaultCertificates = () => {
           onClick={() => setSelectedImg(null)}
         >
           <div className="cert-modal__box" onClick={(e) => e.stopPropagation()}>
-            <img src={selectedImg} alt={`${activeCert.title} full view`} />
+            <img src={selectedImg.src} alt={`${selectedImg.title} full view`} />
             <button
               type="button"
               className="cert-modal__close"

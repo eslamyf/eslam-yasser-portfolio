@@ -51,15 +51,6 @@ export const TestimonialsSection = () => {
 
   return (
     <section className="section proof" id="proof">
-      <div className="wrap">
-        <div className="section__head">
-          <p className="kicker reveal is-in">
-            <span>06</span> Credentials
-          </p>
-          <h2 className="title reveal is-in">Certificates &amp; licenses.</h2>
-        </div>
-      </div>
-
       <VaultCertificates />
 
       <div className="wrap voices">

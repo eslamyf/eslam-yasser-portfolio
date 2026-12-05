@@ -1,6 +1,125 @@
 import React, { useEffect, useRef } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 
+const INTERACTIVE_SELECTOR =
+  'a, button, [role="button"], [role="tab"], input, select, textarea, label, [data-magnetic], .clickable, .mag, .slab, .xs__item, [data-id]';
+
+/**
+ * Draw an Egyptian Golden Pyramid-Lotus Pharaonic Scepter (عصا هرمية بلوتس فرعوني)
+ * pointing cleanly at (x, y) — zero cross / plus shapes anywhere.
+ */
+const drawPharaohLotusStaff = (ctx, x, y, tapKick, isDark) => {
+  ctx.save();
+  ctx.translate(x, y);
+  // Diagonal wand tilt pointing top-left right at cursor hot-spot, gentle tap kick on click
+  ctx.rotate(-0.62 - tapKick * 0.26);
+
+  const ink = '#2a1638';
+  const goldLight = '#fff3b0';
+  const goldMid = '#ffd45e';
+  const goldDeep = '#d98f22';
+  const turquoise = '#2ba6b4';
+  const crimson = '#d6305a';
+
+  ctx.shadowColor = isDark ? 'rgba(255, 212, 94, 0.85)' : 'rgba(214, 48, 90, 0.42)';
+  ctx.shadowBlur = isDark ? 12 : 7;
+
+  // 1. Tapered golden staff shaft (y = 12..36)
+  const shaftGrad = ctx.createLinearGradient(-3, 12, 3, 12);
+  shaftGrad.addColorStop(0, goldDeep);
+  shaftGrad.addColorStop(0.45, goldLight);
+  shaftGrad.addColorStop(1, goldDeep);
+
+  ctx.beginPath();
+  ctx.moveTo(-2.6, 11.5);
+  ctx.lineTo(2.6, 11.5);
+  ctx.lineTo(1.7, 35.5);
+  ctx.arc(0, 35.5, 1.7, 0, Math.PI);
+  ctx.closePath();
+  ctx.fillStyle = shaftGrad;
+  ctx.fill();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+
+  // 2. Royal Pharaonic turquoise & crimson collar stripes along the shaft
+  const bands = [
+    { y: 14.0, h: 2.5, color: turquoise },
+    { y: 17.6, h: 2.1, color: crimson },
+    { y: 20.8, h: 2.1, color: turquoise },
+    { y: 30.8, h: 2.1, color: turquoise },
+  ];
+  bands.forEach((b) => {
+    ctx.fillStyle = b.color;
+    ctx.fillRect(-2.1, b.y, 4.2, b.h);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(-2.1, b.y, 4.2, b.h);
+  });
+
+  // 3. Blooming Egyptian Lotus petals cradling the golden pyramid capstone (no horizontal crossbar)
+  ctx.beginPath();
+  ctx.moveTo(-3.2, 12);
+  ctx.quadraticCurveTo(-7.2, 8.5, -5.4, 5.2);
+  ctx.quadraticCurveTo(-2.8, 7.6, 0, 8.2);
+  ctx.quadraticCurveTo(2.8, 7.6, 5.4, 5.2);
+  ctx.quadraticCurveTo(7.2, 8.5, 3.2, 12);
+  ctx.closePath();
+  ctx.fillStyle = turquoise;
+  ctx.fill();
+  ctx.lineWidth = 1.35;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+
+  // 4. Golden Pyramid / Obelisk tip right at (0, 0) — left lit facet & right shaded facet
+  ctx.beginPath();
+  ctx.moveTo(0, -1.5);
+  ctx.lineTo(-5.0, 9.2);
+  ctx.lineTo(0, 10.6);
+  ctx.closePath();
+  ctx.fillStyle = goldLight;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(0, -1.5);
+  ctx.lineTo(5.0, 9.2);
+  ctx.lineTo(0, 10.6);
+  ctx.closePath();
+  ctx.fillStyle = goldMid;
+  ctx.fill();
+
+  // Crisp pyramid outline + center ridge
+  ctx.beginPath();
+  ctx.moveTo(0, -1.5);
+  ctx.lineTo(-5.0, 9.2);
+  ctx.lineTo(0, 10.6);
+  ctx.lineTo(5.0, 9.2);
+  ctx.closePath();
+  ctx.lineWidth = 1.45;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0, -1.2);
+  ctx.lineTo(0, 10.4);
+  ctx.lineWidth = 0.9;
+  ctx.strokeStyle = 'rgba(42, 22, 56, 0.35)';
+  ctx.stroke();
+
+  // Glowing golden solar jewel dot at the base of the pyramid
+  ctx.beginPath();
+  ctx.arc(0, 9.6, 1.9, 0, Math.PI * 2);
+  ctx.fillStyle = crimson;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+
+  ctx.restore();
+};
+
 export const CustomCursor = () => {
   const canvasRef = useRef(null);
   const { theme } = useTheme();
@@ -54,12 +173,15 @@ export const CustomCursor = () => {
     window.addEventListener('resize', resize, { passive: true });
 
     let points = [];
+    let bursts = [];
     const TRAIL_DURATION = 350; // ms trail lifetime
+    const CLICK_STAFF_HOLD = 440; // ms pharaoh staff stays visible after clicking
     let mouseX = -100;
     let mouseY = -100;
     let prevX = -100;
     let prevY = -100;
     let lastTime = performance.now();
+    let lastClickTime = -9999;
     let isHover = false;
     let isDown = false;
     let isInside = false;
@@ -97,8 +219,16 @@ export const CustomCursor = () => {
       startRender();
     };
 
-    const handleMouseDown = () => {
+    const handleMouseDown = (e) => {
+      if (isMobile()) return;
       isDown = true;
+      const now = performance.now();
+      lastClickTime = now;
+      bursts.push({
+        x: e.clientX ?? mouseX,
+        y: e.clientY ?? mouseY,
+        time: now,
+      });
       startRender();
     };
 
@@ -109,15 +239,7 @@ export const CustomCursor = () => {
 
     const handleMouseOver = (e) => {
       const target = e.target;
-      if (
-        target.tagName === 'A' ||
-        target.tagName === 'BUTTON' ||
-        target.closest('a') ||
-        target.closest('button') ||
-        target.hasAttribute('data-magnetic') ||
-        target.classList.contains('clickable') ||
-        target.classList.contains('mag')
-      ) {
+      if (target && typeof target.closest === 'function' && target.closest(INTERACTIVE_SELECTOR)) {
         isHover = true;
       } else {
         isHover = false;
@@ -157,8 +279,9 @@ export const CustomCursor = () => {
       }
       const now = performance.now();
 
-      // Clean up points older than duration
+      // Clean up old trail points & click bursts
       points = points.filter((p) => now - p.time < TRAIL_DURATION);
+      bursts = bursts.filter((b) => now - b.time < 420);
 
       ctx.clearRect(0, 0, width, height);
 
@@ -171,7 +294,7 @@ export const CustomCursor = () => {
       const auraColor = glowColor;
       const coreColor = isDark ? '#fff6ea' : primaryColor;
 
-      // 1. Draw sunset ink trail
+      // 1. Moving sunset ink trail (kept exactly as before)
       if (points.length >= 2) {
         ctx.save();
         ctx.lineCap = 'round';
@@ -217,28 +340,64 @@ export const CustomCursor = () => {
         ctx.restore();
       }
 
-      // 2. Tip spark / pen nib at cursor position
-      if (isInside && mouseX > -10 && mouseY > -10) {
+      // 2. Golden solar click burst ring + round glowing orbs (no plus/cross shapes)
+      bursts.forEach((b) => {
+        const p = Math.min(1, (now - b.time) / 420);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const alpha = 1 - p;
+
         ctx.save();
-        ctx.shadowColor = glowColor;
-        ctx.shadowBlur = isDark ? 12 : 8;
-
-        const tipRadius = isDown ? 2.2 : isHover ? 4.2 : 3.0;
-
-        ctx.fillStyle = glowColor;
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2.2 * (1 - p * 0.5);
         ctx.beginPath();
-        ctx.arc(mouseX, mouseY, tipRadius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(b.x, b.y, 4 + ease * 22, 0, Math.PI * 2);
+        ctx.stroke();
 
-        ctx.fillStyle = '#fff6ea';
-        ctx.beginPath();
-        ctx.arc(mouseX, mouseY, tipRadius * 0.5, 0, Math.PI * 2);
-        ctx.fill();
-
+        // 6 round golden solar sparks radiating outward
+        ctx.fillStyle = isDark ? '#fff6ea' : accentColor;
+        for (let k = 0; k < 6; k++) {
+          const ang = (k * Math.PI) / 3 + p * 0.35;
+          const dist = 7 + ease * 20;
+          const orbR = Math.max(1.1, 2.8 * (1 - p * 0.7));
+          ctx.beginPath();
+          ctx.arc(b.x + Math.cos(ang) * dist, b.y + Math.sin(ang) * dist, orbR, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
+      });
+
+      // 3. Cursor head: Golden Pyramid-Lotus Pharaonic Staff on hover/click, classic dot otherwise
+      if (isInside && mouseX > -10 && mouseY > -10) {
+        const sinceClick = now - lastClickTime;
+        const recentlyClicked = sinceClick < CLICK_STAFF_HOLD;
+        const showStaff = isHover || isDown || recentlyClicked;
+
+        if (showStaff) {
+          const tapProgress = Math.min(1, Math.max(0, sinceClick / 260));
+          const tapKick = isDown ? 1 : recentlyClicked ? Math.sin(tapProgress * Math.PI) : 0;
+          drawPharaohLotusStaff(ctx, mouseX, mouseY, tapKick, isDark);
+        } else {
+          ctx.save();
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = isDark ? 12 : 8;
+
+          const tipRadius = 3.0;
+          ctx.fillStyle = glowColor;
+          ctx.beginPath();
+          ctx.arc(mouseX, mouseY, tipRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fff6ea';
+          ctx.beginPath();
+          ctx.arc(mouseX, mouseY, tipRadius * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
       }
 
-      if (!isMobile() && (isInside || points.length > 0)) {
+      if (!isMobile() && (isInside || points.length > 0 || bursts.length > 0)) {
         rafId = requestAnimationFrame(render);
       } else {
         isRendering = false;
